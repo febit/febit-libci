@@ -23,9 +23,9 @@ import org.febit.lang.jackson.JacksonUtils;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousStepExecution;
 
-import org.febit.libci.core.dotenv.DotenvEntry;
-import org.febit.libci.core.dotenv.DotenvParser;
-import org.febit.libci.extern.RelPathUtils;
+import org.febit.libci.engine.dotenv.Dotenv;
+import org.febit.libci.engine.dotenv.DotenvEntry;
+import org.febit.libci.engine.extern.RelPathUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -137,7 +137,7 @@ public class ImportDotenvExecution extends SynchronousStepExecution<Object> {
         var files = new ArrayList<DotenvImportFileResult>();
         for (var path : sorted(scanner.getIncludedFiles())) {
             var content = Files.readString(baseDir.resolve(path), StandardCharsets.UTF_8);
-            var envs = List.copyOf(DotenvParser.parse(content));
+            var envs = List.copyOf(Dotenv.parse(content));
             entries.addAll(envs);
             files.add(new DotenvImportFileResult(path, envs));
         }

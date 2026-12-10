@@ -18,7 +18,7 @@ package org.febit.libci.jenkins.workflow;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import org.febit.libci.core.spec.ArtifactsSpec;
+import org.febit.libci.engine.model.ArtifactsSpec;
 
 import java.io.Serializable;
 import java.nio.file.Files;

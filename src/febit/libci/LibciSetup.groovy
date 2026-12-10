@@ -1,73 +1,73 @@
 package febit.libci
 
-import org.febit.libci.core.LibciVersion
-import org.febit.libci.core.VarsHeap
-import org.febit.libci.core.predefined.ScmPredefined
-import org.febit.libci.core.variable.VarDefinedPhase
-import org.febit.libci.extern.GitMetadataParser
-import org.febit.libci.extern.GitRefPolicy
+import org.febit.libci.engine.LibciVersion
+import org.febit.libci.engine.extern.git.GitMetadataParser
+import org.febit.libci.engine.extern.git.GitRefPolicy
+import org.febit.libci.engine.extern.git.ScmPredefined
+import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarsHeap
 
 import java.time.Instant
 
 import static org.febit.lang.util.Defaults.nvl
-import static org.febit.libci.core.predefined.Predefined.CI
-import static org.febit.libci.core.predefined.Predefined.CI_BUILDS_DIR
-import static org.febit.libci.core.predefined.Predefined.CI_COMMIT_BEFORE_SHA
-import static org.febit.libci.core.predefined.Predefined.CI_COMMIT_BRANCH
-import static org.febit.libci.core.predefined.Predefined.CI_COMMIT_REF_NAME
-import static org.febit.libci.core.predefined.Predefined.CI_COMMIT_REF_PROTECTED
-import static org.febit.libci.core.predefined.Predefined.CI_COMMIT_REF_SLUG
-import static org.febit.libci.core.predefined.Predefined.CI_CONCURRENT_ID
-import static org.febit.libci.core.predefined.Predefined.CI_CONCURRENT_PROJECT_ID
-import static org.febit.libci.core.predefined.Predefined.CI_CONFIG_PATH
-import static org.febit.libci.core.predefined.Predefined.CI_DEBUG_SERVICES
-import static org.febit.libci.core.predefined.Predefined.CI_DEFAULT_BRANCH
-import static org.febit.libci.core.predefined.Predefined.CI_DEFAULT_BRANCH_SLUG
-import static org.febit.libci.core.predefined.Predefined.CI_DISPOSABLE_ENVIRONMENT
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_APPROVED
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_ASSIGNEES
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_DESCRIPTION
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_DESCRIPTION_IS_TRUNCATED
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_DIFF_BASE_SHA
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_DIFF_ID
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_EVENT_TYPE
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_ID
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_IID
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_LABELS
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_MILESTONE
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_ID
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_PATH
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_URL
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_REF_PATH
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_PROTECTED
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_SHA
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_ID
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_PATH
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_URL
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_PROTECTED
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_SHA
-import static org.febit.libci.core.predefined.Predefined.CI_MERGE_REQUEST_TITLE
-import static org.febit.libci.core.predefined.Predefined.CI_NODE_INDEX
-import static org.febit.libci.core.predefined.Predefined.CI_NODE_TOTAL
-import static org.febit.libci.core.predefined.Predefined.CI_PIPELINE_CREATED_AT
-import static org.febit.libci.core.predefined.Predefined.CI_PIPELINE_ID
-import static org.febit.libci.core.predefined.Predefined.CI_PIPELINE_IID
-import static org.febit.libci.core.predefined.Predefined.CI_PIPELINE_SOURCE
-import static org.febit.libci.core.predefined.Predefined.CI_PIPELINE_URL
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_CLASSIFICATION_LABEL
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_DESCRIPTION
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_DIR
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_ID
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_REPOSITORY_LANGUAGES
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_TOPICS
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_VISIBILITY
-import static org.febit.libci.core.predefined.Predefined.CI_RUNNER_ID
-import static org.febit.libci.core.predefined.Predefined.CI_RUNNER_REVISION
-import static org.febit.libci.core.predefined.Predefined.CI_RUNNER_SHORT_TOKEN
-import static org.febit.libci.core.predefined.Predefined.CI_RUNNER_TAGS
-import static org.febit.libci.core.predefined.Predefined.CI_RUNNER_VERSION
+import static org.febit.libci.engine.predefined.Predefined.CI
+import static org.febit.libci.engine.predefined.Predefined.CI_BUILDS_DIR
+import static org.febit.libci.engine.predefined.Predefined.CI_COMMIT_BEFORE_SHA
+import static org.febit.libci.engine.predefined.Predefined.CI_COMMIT_BRANCH
+import static org.febit.libci.engine.predefined.Predefined.CI_COMMIT_REF_NAME
+import static org.febit.libci.engine.predefined.Predefined.CI_COMMIT_REF_PROTECTED
+import static org.febit.libci.engine.predefined.Predefined.CI_COMMIT_REF_SLUG
+import static org.febit.libci.engine.predefined.Predefined.CI_CONCURRENT_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_CONCURRENT_PROJECT_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_CONFIG_PATH
+import static org.febit.libci.engine.predefined.Predefined.CI_DEBUG_SERVICES
+import static org.febit.libci.engine.predefined.Predefined.CI_DEFAULT_BRANCH
+import static org.febit.libci.engine.predefined.Predefined.CI_DEFAULT_BRANCH_SLUG
+import static org.febit.libci.engine.predefined.Predefined.CI_DISPOSABLE_ENVIRONMENT
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_APPROVED
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_ASSIGNEES
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_DESCRIPTION
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_DESCRIPTION_IS_TRUNCATED
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_DIFF_BASE_SHA
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_DIFF_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_EVENT_TYPE
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_IID
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_LABELS
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_MILESTONE
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_PATH
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_PROJECT_URL
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_REF_PATH
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_PROTECTED
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_BRANCH_SHA
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_PATH
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_SOURCE_PROJECT_URL
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_PROTECTED
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_TARGET_BRANCH_SHA
+import static org.febit.libci.engine.predefined.Predefined.CI_MERGE_REQUEST_TITLE
+import static org.febit.libci.engine.predefined.Predefined.CI_NODE_INDEX
+import static org.febit.libci.engine.predefined.Predefined.CI_NODE_TOTAL
+import static org.febit.libci.engine.predefined.Predefined.CI_PIPELINE_CREATED_AT
+import static org.febit.libci.engine.predefined.Predefined.CI_PIPELINE_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_PIPELINE_IID
+import static org.febit.libci.engine.predefined.Predefined.CI_PIPELINE_SOURCE
+import static org.febit.libci.engine.predefined.Predefined.CI_PIPELINE_URL
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_CLASSIFICATION_LABEL
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_DESCRIPTION
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_DIR
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_REPOSITORY_LANGUAGES
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_TOPICS
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_VISIBILITY
+import static org.febit.libci.engine.predefined.Predefined.CI_RUNNER_ID
+import static org.febit.libci.engine.predefined.Predefined.CI_RUNNER_REVISION
+import static org.febit.libci.engine.predefined.Predefined.CI_RUNNER_SHORT_TOKEN
+import static org.febit.libci.engine.predefined.Predefined.CI_RUNNER_TAGS
+import static org.febit.libci.engine.predefined.Predefined.CI_RUNNER_VERSION
 
 class LibciSetup {
 

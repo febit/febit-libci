@@ -25,7 +25,7 @@ import org.jenkinsci.plugins.workflow.steps.StepExecution;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
-import org.febit.libci.core.spec.ArtifactsSpec;
+import org.febit.libci.engine.model.ArtifactsSpec;
 
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;

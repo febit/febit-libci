@@ -15,7 +15,7 @@
  */
 package org.febit.libci.jenkins.workflow;
 
-import org.febit.libci.core.dotenv.DotenvEntry;
+import org.febit.libci.engine.dotenv.DotenvEntry;
 
 import java.io.Serial;
 import java.io.Serializable;

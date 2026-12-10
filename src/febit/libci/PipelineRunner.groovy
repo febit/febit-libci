@@ -1,10 +1,10 @@
 package febit.libci
 
-import org.febit.libci.runtime.JobExecution
-import org.febit.libci.runtime.PipelineContext
-import org.febit.libci.runtime.plan.PipelinePlan
-import org.febit.libci.runtime.state.JobState
-import org.febit.libci.runtime.state.StageState
+import org.febit.libci.engine.model.plan.PipelinePlan
+import org.febit.libci.jenkins.runtime.JobExecution
+import org.febit.libci.jenkins.runtime.JobState
+import org.febit.libci.jenkins.runtime.PipelineContext
+import org.febit.libci.jenkins.runtime.StageState
 
 class PipelineRunner {
 

@@ -1,7 +1,7 @@
 package febit.libci
 
 import com.cloudbees.groovy.cps.NonCPS
-import org.febit.libci.core.VarsHeap
+import org.febit.libci.engine.var.VarsHeap
 
 class EnvVars {
 

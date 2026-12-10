@@ -4,7 +4,7 @@
 
 Repository roles:
 
-- `libci-core`: load, merge, normalize, and compile CI YAML.
+- `libci-engine`: load, merge, normalize, and compile CI YAML.
 - repo-root `src/` and `vars/`: Jenkins shared-library orchestration.
 - `libci-jenkins-support-plugin`: Jenkins steps used by the shared library.
 
@@ -22,7 +22,7 @@ Best for:
 
 ### 2. Parse / compile only
 
-Use only `libci-core`.
+Use only `libci-engine`.
 
 Best for:
 
@@ -137,10 +137,10 @@ make test
 make build
 ```
 
-### `libci-core`
+### `libci-engine`
 
 ```bash
-./gradlew :febit-libci-core:build
+./gradlew :febit-libci-engine:build
 ```
 
 ### `libci-jenkins-support-plugin`
@@ -159,14 +159,14 @@ Notes:
 
 - repo-root `src/` and `vars/` are compiled by `:febit-libci-jenkins-shared-library`;
 - if you change Jenkins step implementations, validate `:febit-libci-jenkins-support-plugin` too;
-- if you only use parse-only mode, you only need `libci-core`.
+- if you only use parse-only mode, you only need `libci-engine`.
 
 ## Quick validation commands
 
 Recommended quick checks:
 
 ```bash
-./gradlew :febit-libci-core:build
+./gradlew :febit-libci-engine:build
 ./gradlew :febit-libci-jenkins-support-plugin:build
 ./gradlew :febit-libci-jenkins-shared-library:build
 ```
@@ -218,27 +218,27 @@ libci([
 
 This keeps the Jenkinsfile stable while letting an upstream CI/CD system decide the runtime inputs.
 
-## Using only `libci-core`
+## Using only `libci-engine`
 
-If your goal is only to parse, merge, inspect, or compile GitLab-style CI configuration, you only need `libci-core`.
+If your goal is only to parse, merge, inspect, or compile GitLab-style CI configuration, you only need `libci-engine`.
 
 Minimal Java example:
 
 ```java
-import org.febit.libci.core.ProfileCompiler;
-import org.febit.libci.core.ProfileLoader;
-import org.febit.libci.core.resource.loader.GenericPathResourceLoader;
-import org.febit.libci.core.resource.source.FileSystemSource;
+import org.febit.libci.engine.PipelineAssembler;
+import org.febit.libci.engine.DocumentLoader;
+import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
+import org.febit.libci.engine.resource.source.FileSystemSource;
 
 import java.nio.file.Path;
 
 var source = FileSystemSource.create(Path.of("/path/to/repo"));
-var doc = ProfileLoader.loader()
+var doc = DocumentLoader.loader()
     .entry(source.resource(".libci.yml"))
     .resourceLoader(GenericPathResourceLoader.get())
     .load();
 
-var profile = ProfileCompiler.compile(doc);
+var pipeline = PipelineAssembler.assemble(doc);
 ```
 
 No Jenkins shared library or support plugin is required in this mode.
@@ -259,7 +259,7 @@ libci([
     vars                  : [
         LIBCI_DEBUG   : 'false', // default: 'false', set to 'true' to enable debug logging in LibCI
         CI_DEBUG_TRACE: 'false', // default: 'false', set to 'true' to enable debug trace logging in LibCI
-        // for more Predefined variables, see `org.febit.libci.core.predefined.Predefined`
+        // for more Predefined variables, see `org.febit.libci.engine.predefined.Predefined`
     ],
 
     // Expose Jenkins credentials as variables in the LibCI runtime.
@@ -316,7 +316,7 @@ libci([
         credentialsId: 'git-credentials-id',
     ],
 
-    // Options for CI YAML profile loading and merging
+    // Options for CI YAML pipeline loading and merging
     profiles              : [
         includes: '**/*.yml,**/*.yaml',
         excludes: null,

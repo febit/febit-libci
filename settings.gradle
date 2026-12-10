@@ -29,7 +29,7 @@ dependencyResolutionManagement {
 rootProject.name = 'febit-libci-parent'
 
 libci 'libci-bom'
-libci 'libci-core'
+libci 'libci-engine'
 libci 'libci-jenkins-shared-library'
 libci 'libci-jenkins-support-plugin'
 

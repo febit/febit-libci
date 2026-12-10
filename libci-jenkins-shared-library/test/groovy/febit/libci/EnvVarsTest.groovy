@@ -1,7 +1,7 @@
 package febit.libci
 
-import org.febit.libci.core.variable.VarDefinedPhase
-import org.febit.libci.core.variable.VarsHeapImpl
+import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarsHeapImpl
 import org.junit.jupiter.api.Test
 
 import static org.assertj.core.api.Assertions.assertThat

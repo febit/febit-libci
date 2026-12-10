@@ -1,26 +1,26 @@
 package febit.libci
 
 import org.apache.commons.lang3.Strings
-import org.febit.libci.core.VarsHeap
-import org.febit.libci.core.predefined.JobPredefined
-import org.febit.libci.core.predefined.Predefined
-import org.febit.libci.core.spec.ArtifactsSpec
-import org.febit.libci.core.spec.JobSpec
-import org.febit.libci.core.spec.support.PathSpecUtils
-import org.febit.libci.core.spec.support.SlugUtils
-import org.febit.libci.core.variable.VarDefinedPhase
-import org.febit.libci.extern.CommandFormat
-import org.febit.libci.runtime.JobExecution
-import org.febit.libci.runtime.JobRuntimePredefined
-import org.febit.libci.runtime.state.JobState
+import org.febit.libci.engine.extern.CommandFormat
+import org.febit.libci.engine.model.ArtifactsSpec
+import org.febit.libci.engine.model.JobSpec
+import org.febit.libci.engine.predefined.JobPredefined
+import org.febit.libci.engine.predefined.Predefined
+import org.febit.libci.engine.util.PathSpecUtils
+import org.febit.libci.engine.util.SlugUtils
+import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarsHeap
+import org.febit.libci.jenkins.runtime.JobExecution
+import org.febit.libci.jenkins.runtime.JobRuntimePredefined
+import org.febit.libci.jenkins.runtime.JobState
 import org.jenkinsci.plugins.workflow.steps.FlowInterruptedException
 import org.jenkinsci.plugins.workflow.steps.TimeoutStepExecution
 
 import static febit.libci.LibciContext.isDebugEnabled
 import static febit.libci.LibciContext.isTracingEnabled
-import static org.febit.libci.core.predefined.Predefined.CI_ENVIRONMENT_NAME
-import static org.febit.libci.core.predefined.Predefined.CI_PROJECT_DIR
-import static org.febit.libci.core.predefined.Predefined.KUBE_NAMESPACE
+import static org.febit.libci.engine.predefined.Predefined.CI_ENVIRONMENT_NAME
+import static org.febit.libci.engine.predefined.Predefined.CI_PROJECT_DIR
+import static org.febit.libci.engine.predefined.Predefined.KUBE_NAMESPACE
 
 class JobPlanner {
 

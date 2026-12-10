@@ -25,8 +25,8 @@ import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
 import org.jenkinsci.plugins.workflow.steps.StepExecution;
 import org.kohsuke.stapler.DataBoundConstructor;
 
-import org.febit.libci.core.VarsHeap;
-import org.febit.libci.core.variable.VarsHeapImpl;
+import org.febit.libci.engine.var.VarsHeap;
+import org.febit.libci.engine.var.VarsHeapImpl;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.Serializable;
 import java.util.Set;
 
-import static org.febit.libci.core.util.Defaults.nvl;
+import static org.febit.libci.engine.util.Defaults.nvl;
 
 @Getter
 @RequiredArgsConstructor(

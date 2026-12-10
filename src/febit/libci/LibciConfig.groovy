@@ -1,7 +1,7 @@
 package febit.libci
 
-import org.febit.libci.core.predefined.git.GitScmMetadata
-import org.febit.libci.extern.GitMetadataParser
+import org.febit.libci.engine.extern.git.GitMetadataParser
+import org.febit.libci.engine.extern.git.GitScmMetadata
 
 class LibciConfig {
 

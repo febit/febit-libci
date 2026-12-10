@@ -18,7 +18,7 @@ package org.febit.libci.jenkins.workflow;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import org.febit.libci.core.dotenv.DotenvEntry;
+import org.febit.libci.engine.dotenv.DotenvEntry;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

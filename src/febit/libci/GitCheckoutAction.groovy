@@ -1,8 +1,8 @@
 package febit.libci
 
-import org.febit.libci.core.predefined.ScmPredefined
-import org.febit.libci.core.predefined.git.GitCommitField
-import org.febit.libci.extern.GitCommitLogFormat
+import org.febit.libci.engine.extern.git.GitCommitField
+import org.febit.libci.engine.extern.git.GitCommitLogFormat
+import org.febit.libci.engine.extern.git.ScmPredefined
 
 class GitCheckoutAction {
 

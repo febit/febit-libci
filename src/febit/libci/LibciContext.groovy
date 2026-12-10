@@ -2,17 +2,17 @@ package febit.libci
 
 import com.cloudbees.groovy.cps.SerializableScript
 import org.apache.commons.lang3.StringUtils
-import org.febit.libci.core.VarSupplier
-import org.febit.libci.core.VarsHeap
-import org.febit.libci.core.dotenv.DotenvEntry
-import org.febit.libci.core.predefined.LibciPredefined
-import org.febit.libci.core.predefined.Predefined
-import org.febit.libci.core.variable.VarDefinedPhase
-import org.febit.libci.core.variable.VarsHeapImpl
+import org.febit.libci.engine.dotenv.DotenvEntry
+import org.febit.libci.engine.predefined.LibciPredefined
+import org.febit.libci.engine.predefined.Predefined
+import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarSupplier
+import org.febit.libci.engine.var.VarsHeap
+import org.febit.libci.engine.var.VarsHeapImpl
 import org.jenkinsci.plugins.workflow.support.actions.EnvironmentAction
 import org.jenkinsci.plugins.workflow.support.steps.build.RunWrapper
 
-import static org.febit.libci.core.predefined.LibciPredefined.__LIBCI_
+import static org.febit.libci.engine.predefined.LibciPredefined.__LIBCI_
 
 class LibciContext {
 

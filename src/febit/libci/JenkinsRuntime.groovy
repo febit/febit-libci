@@ -1,9 +1,9 @@
 package febit.libci
 
-import org.febit.libci.core.spec.ArtifactsSpec
+import org.febit.libci.engine.model.ArtifactsSpec
+import org.febit.libci.engine.model.plan.PipelinePlan
 import org.febit.libci.jenkins.workflow.DotenvImportResult
 import org.febit.libci.jenkins.workflow.TransferArtifactsResult
-import org.febit.libci.runtime.plan.PipelinePlan
 
 /**
  * Bridge for Jenkins Pipeline steps used by LibCI Groovy orchestration.

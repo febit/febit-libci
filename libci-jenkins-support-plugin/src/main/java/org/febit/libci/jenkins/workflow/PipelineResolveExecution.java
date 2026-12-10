@@ -27,18 +27,17 @@ import org.febit.lang.UncheckedException;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousStepExecution;
 
-import org.febit.libci.core.ProfileCompiler;
-import org.febit.libci.core.ProfileDocument;
-import org.febit.libci.core.ProfileLoader;
-import org.febit.libci.core.VarsHeap;
-import org.febit.libci.core.document.yaml.YamlUtils;
-import org.febit.libci.core.predefined.LibciPredefined;
-import org.febit.libci.core.resource.loader.GenericPathResourceLoader;
-import org.febit.libci.core.resource.loader.JgitRepositoryResourceLoader;
-import org.febit.libci.core.resource.source.PathSource;
-import org.febit.libci.runtime.PipelineEvaluator;
-import org.febit.libci.runtime.PipelinePlanner;
-import org.febit.libci.runtime.plan.PipelinePlan;
+import org.febit.libci.engine.Document;
+import org.febit.libci.engine.DocumentLoader;
+import org.febit.libci.engine.PipelineAssembler;
+import org.febit.libci.engine.PipelineEvaluator;
+import org.febit.libci.engine.PipelinePlanner;
+import org.febit.libci.engine.extern.jgit.JgitRepositoryResourceLoader;
+import org.febit.libci.engine.model.plan.PipelinePlan;
+import org.febit.libci.engine.predefined.LibciPredefined;
+import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
+import org.febit.libci.engine.resource.source.PathSource;
+import org.febit.libci.engine.var.VarsHeap;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -48,7 +47,8 @@ import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.List;
 
-import static org.febit.libci.core.spec.support.SpecMapper.jsonify;
+import static org.febit.libci.engine.util.SpecMapper.dumpYaml;
+import static org.febit.libci.engine.util.SpecMapper.jsonify;
 
 public class PipelineResolveExecution extends SynchronousStepExecution<PipelinePlan> {
     @Serial
@@ -93,44 +93,44 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
             );
         }
 
-        logger.printf("[PLAN] Loading profile document: %s%n", entry);
+        logger.printf("[PLAN] Loading profile: %s%n", entry);
         var doc = loadDocument(workspace, inputVars, entry);
-        doc.resolved();
-        logger.printf("[PLAN] Profile document resolved from: %s%n", doc.resource().id());
+        doc.inlined();
+        logger.printf("[PLAN] Loaded profile from: %s%n", doc.resource().id());
 
         if (isDebugEnabled) {
-            DebugLogSupport.debugHeader(logger, "Resolved profile document:");
-            logger.println(YamlUtils.dump(doc.resolved()));
+            DebugLogSupport.debugHeader(logger, "Loaded profile:");
+            logger.println(dumpYaml(doc.inlined()));
         }
 
-        var profile = ProfileCompiler.compile(doc);
+        var spec = PipelineAssembler.assemble(doc);
         logger.printf(
-                "[PLAN] Compiled profile with %d stage(s) and %d job(s).%n",
-                profile.stages().size(),
-                profile.jobs().size()
+                "[PLAN] Assembled profile with %d stage(s) and %d job(s).%n",
+                spec.stages().size(),
+                spec.jobs().size()
         );
         if (isDebugEnabled) {
-            DebugLogSupport.debugHeader(logger, "Compiled profile:");
-            logger.println(jsonify(profile, true));
+            DebugLogSupport.debugHeader(logger, "Assembled profile:");
+            logger.println(jsonify(spec, true));
         }
 
         logger.println("[PLAN] Planning pipeline execution...");
         var workspaceApi = new JenkinsWorkspaceApi(workspace);
-        var spec = PipelineEvaluator.builder()
-                .profile(profile)
+        var run = PipelineEvaluator.builder()
+                .spec(spec)
                 .baseVars(inputVars)
                 .workspaceApi(workspaceApi)
                 .evaluate();
-        return PipelinePlanner.create(spec, inputVars).plan();
+        return PipelinePlanner.create(run, inputVars).plan();
     }
 
-    private ProfileDocument loadDocument(
+    private Document loadDocument(
             FilePath workspace,
             VarsHeap<?> vars,
             String entry
     ) throws Exception {
         var local = loadWorkspaceYaml(workspace);
-        var builder = ProfileLoader.loader()
+        var builder = DocumentLoader.loader()
                 .entry(local.resource(entry))
                 .vars(vars.expandableView())
                 .resourceLoader(GenericPathResourceLoader.get());
