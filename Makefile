@@ -13,7 +13,7 @@ clean:
 
 .PHONY: licenseFormat
 licenseFormat:
-	./gradlew licenseFormat
+	./gradlew spotlessApply
 
 .PHONY: build
 build:

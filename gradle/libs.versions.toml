@@ -1,6 +1,6 @@
 [versions]
 febit-devkit = '1.7.0'
-febit-commons = "4.2.0-M1"
+febit-commons = '4.2.0-M2'
 mina-sshd = "2.20.1"
 groovy-cps = "1.31"
 jpi2 = "0.59.0"
@@ -8,15 +8,15 @@ eddsa = "0.3.0"
 
 xbib-jflex = "3.0.2"
 
-# Ref: https://github.com/jenkinsci/jenkins/blob/jenkins-2.580.2/bom/pom.xml
-jenkins-bom = "2.580.2"
-spring = "7.0.9"
+# Ref: https://github.com/jenkinsci/jenkins/blob/jenkins-2.580.3/bom/pom.xml
+jenkins-bom = "2.580.3"
+spring = "7.0.10"
 
-# Ref: https://github.com/jenkinsci/git-client-plugin/blob/git-client-6.7.1/pom.xml
+# Ref: https://github.com/jenkinsci/git-client-plugin/blob/git-client-6.7.2/pom.xml
 jgit = "7.8.1.202611041320-r"
 
 # Ref: https://repo.jenkins-ci.org/artifactory/public/io/jenkins/tools/bom/bom-weekly/
-jenkins-tools-bom = "7349.vd0a_cb_6c87a_31"
+jenkins-tools-bom = "7499.v83b_a_de8d2a_25"
 
 [libraries]
 febit-commons-deps = { module = "org.febit:febit-commons-dependencies", version.ref = "febit-commons" }
