@@ -27,6 +27,8 @@ import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceId;
 import org.febit.libci.engine.resource.ResourceLoader;
 import org.febit.libci.engine.resource.TemplateResource;
+import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
+import org.febit.libci.engine.resource.loader.MisusedReferRejectingResourceLoader;
 import org.febit.libci.engine.util.Immutables;
 import org.febit.libci.engine.var.VarExpander;
 import org.febit.libci.engine.var.VarSupplier;
@@ -39,7 +41,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,28 @@ import java.util.stream.Stream;
 @UtilityClass
 public class DocumentLoader {
 
+    @FunctionalInterface
+    private interface ResourceConsumer {
+        void accept(Resource resource) throws ProvisionalException;
+    }
+
+    private sealed interface LoaderContext permits RootLoaderContext, NestLoaderContext {
+
+        VarSupplier vars();
+
+        Resource entry();
+
+        List<ResourceLoader> resourceLoaders();
+
+        void addLoaded(ResourceId resourceId, Map<String, Object> inputs);
+
+        boolean isLoaded(ResourceId resourceId, Map<String, Object> inputs);
+
+        DocumentMerger documentMerger();
+
+        Map<String, Object> inputs();
+    }
+
     @lombok.Builder(
             builderClassName = "Builder",
             builderMethodName = "loader",
@@ -60,6 +83,7 @@ public class DocumentLoader {
     private static Document load0(
             @lombok.NonNull Resource entry,
             @Nullable VarSupplier vars,
+            @Nullable Boolean withDefaultResourceLoaders,
             @Singular(ignoreNullCollections = true)
             List<ResourceLoader> resourceLoaders,
             @Singular(ignoreNullCollections = true)
@@ -68,17 +92,30 @@ public class DocumentLoader {
         if (vars == null) {
             vars = VarsHeapImpl.create();
         }
+        if (withDefaultResourceLoaders == null) {
+            withDefaultResourceLoaders = true;
+        }
 
         var includeMerger = DocumentMerger.create(entry);
-        var context = RootLoaderContext.builder()
+        var builder = RootLoaderContext.builder()
                 .entry(entry)
                 .vars(vars)
                 .inputs(inputs)
-                .resourceLoaders(resourceLoaders)
                 .documentMerger(includeMerger)
-                .loadedEntries(new HashSet<>())
-                .build();
+                .loadedEntries(new HashSet<>());
 
+        if (withDefaultResourceLoaders) {
+            if (resourceLoaders.stream().noneMatch(MisusedReferRejectingResourceLoader.class::isInstance)) {
+                builder.resourceLoader(MisusedReferRejectingResourceLoader.get());
+            }
+            if (resourceLoaders.stream().noneMatch(GenericPathResourceLoader.class::isInstance)) {
+                builder.resourceLoader(GenericPathResourceLoader.get());
+            }
+        }
+
+        builder.resourceLoaders(resourceLoaders);
+
+        var context = builder.build();
         context.addLoaded(entry.id(), context.inputs());
         try {
             load(context);
@@ -105,10 +142,7 @@ public class DocumentLoader {
         try {
             for (var include : includes) {
                 var expanded = expander.expand(include);
-                var iterator = resources(context, expanded).iterator();
-                while (iterator.hasNext()) {
-                    include(context, iterator.next(), expanded.inputs());
-                }
+                resources(context, expanded, res -> include(context, res, expanded.inputs()));
             }
         } catch (ProvisionalException ex) {
             ex.track(doc.resource().id());
@@ -146,24 +180,25 @@ public class DocumentLoader {
         }
     }
 
-    private static Stream<Resource> resources(LoaderContext context, IncludeSpec include) throws ProvisionalException {
-        var kind = include.kind();
-        return switch (kind) {
-            case COMPONENT -> Stream.of(ComponentResource.from(include));
-            case REMOTE -> Stream.of(RemoteResource.from(include));
-            case TEMPLATE -> Stream.of(TemplateResource.from(include));
+    private static void resources(
+            LoaderContext context, IncludeSpec include, ResourceConsumer consumer
+    ) throws ProvisionalException {
+        switch (include.kind()) {
+            case COMPONENT -> consumer.accept(ComponentResource.from(include));
+            case REMOTE -> consumer.accept(RemoteResource.from(include));
+            case TEMPLATE -> consumer.accept(TemplateResource.from(include));
             case LOCAL -> {
                 var pattern = include.local();
                 Objects.requireNonNull(pattern, "Local include requires a file pattern: " + include);
-                yield resources(context, context.entry(), pattern)
-                        .map(res -> res.withInclude(include));
+                resources(context, context.entry(), pattern,
+                        res -> consumer.accept(res.withInclude(include)));
             }
             case PROJECT -> {
                 var project = include.project();
                 Objects.requireNonNull(project, "Project include requires a project name: " + include);
                 var patterns = include.file();
                 if (patterns == null || patterns.isEmpty()) {
-                    yield Stream.empty();
+                    return;
                 }
                 var refer = ProjectResource.builder()
                         .include(include)
@@ -171,27 +206,29 @@ public class DocumentLoader {
                         .ref(include.ref())
                         .path(".refer")
                         .build();
-                var collected = new ArrayList<Resource>();
                 for (var pattern : patterns) {
-                    resources(context, refer, pattern).forEach(collected::add);
+                    resources(context, refer, pattern, consumer);
                 }
-                yield collected.stream();
-            }
-        };
-    }
-
-    private static Stream<Resource> resources(LoaderContext context, Resource refer, String pattern)
-            throws ProvisionalException {
-        switch (refer) {
-            case TemplateResource r -> throw ProvisionalException.misusedRefer(r, "Template", context.entry().id());
-            case RemoteResource r -> throw ProvisionalException.misusedRefer(r, "Remote", context.entry().id());
-            case ComponentResource r -> throw ProvisionalException.misusedRefer(r, "Component", context.entry().id());
-            default -> {
-                // Only path-based resources support pattern expansion.
             }
         }
-        return context.resourceLoaders().stream()
-                .flatMap(loader -> loader.expand(refer, pattern));
+    }
+
+    private static void resources(
+            LoaderContext context, Resource refer, String pattern, ResourceConsumer consumer
+    ) throws ProvisionalException {
+        for (var loader : context.resourceLoaders()) {
+            Stream<Resource> expanded;
+            try {
+                expanded = loader.expand(refer, pattern);
+            } catch (ProvisionalException ex) {
+                ex.track(context.entry().id());
+                throw ex;
+            }
+            var iter = expanded.iterator();
+            while (iter.hasNext()) {
+                consumer.accept(iter.next());
+            }
+        }
     }
 
     private static Optional<Document> tryLoadYaml(
@@ -244,23 +281,6 @@ public class DocumentLoader {
 
     }
 
-    private sealed interface LoaderContext permits RootLoaderContext, NestLoaderContext {
-
-        VarSupplier vars();
-
-        Resource entry();
-
-        List<ResourceLoader> resourceLoaders();
-
-        void addLoaded(ResourceId resourceId, Map<String, Object> inputs);
-
-        boolean isLoaded(ResourceId resourceId, Map<String, Object> inputs);
-
-        DocumentMerger documentMerger();
-
-        Map<String, Object> inputs();
-    }
-
     @lombok.Builder(
             builderClassName = "Builder"
     )
@@ -310,8 +330,13 @@ public class DocumentLoader {
         }
 
         @Override
-        public boolean isLoaded(ResourceId resourceId, Map<String, Object> inputs) {
-            return parent.isLoaded(resourceId, inputs);
+        public VarSupplier vars() {
+            return parent.vars();
+        }
+
+        @Override
+        public List<ResourceLoader> resourceLoaders() {
+            return parent.resourceLoaders();
         }
 
         @Override
@@ -320,13 +345,8 @@ public class DocumentLoader {
         }
 
         @Override
-        public VarSupplier vars() {
-            return parent.vars();
-        }
-
-        @Override
-        public List<ResourceLoader> resourceLoaders() {
-            return parent.resourceLoaders();
+        public boolean isLoaded(ResourceId resourceId, Map<String, Object> inputs) {
+            return parent.isLoaded(resourceId, inputs);
         }
     }
 }

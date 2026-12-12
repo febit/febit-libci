@@ -227,7 +227,6 @@ Minimal Java example:
 ```java
 import org.febit.libci.engine.PipelineAssembler;
 import org.febit.libci.engine.DocumentLoader;
-import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
 import org.febit.libci.engine.resource.source.FileSystemSource;
 
 import java.nio.file.Path;
@@ -235,7 +234,6 @@ import java.nio.file.Path;
 var source = FileSystemSource.create(Path.of("/path/to/repo"));
 var doc = DocumentLoader.loader()
     .entry(source.resource(".libci.yml"))
-    .resourceLoader(GenericPathResourceLoader.get())
     .load();
 
 var pipeline = PipelineAssembler.assemble(doc);

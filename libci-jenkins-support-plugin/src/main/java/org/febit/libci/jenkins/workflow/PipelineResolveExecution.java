@@ -35,7 +35,6 @@ import org.febit.libci.engine.PipelinePlanner;
 import org.febit.libci.engine.extern.jgit.JgitRepositoryResourceLoader;
 import org.febit.libci.engine.model.plan.PipelinePlan;
 import org.febit.libci.engine.predefined.LibciPredefined;
-import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
 import org.febit.libci.engine.resource.source.PathSource;
 import org.febit.libci.engine.var.VarsHeap;
 
@@ -132,8 +131,7 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
         var local = loadWorkspaceYaml(workspace);
         var builder = DocumentLoader.loader()
                 .entry(local.resource(entry))
-                .vars(vars.expandableView())
-                .resourceLoader(GenericPathResourceLoader.get());
+                .vars(vars.expandableView());
 
         try (var jgitLoader = createJgitLoader()) {
             builder.resourceLoader(jgitLoader);

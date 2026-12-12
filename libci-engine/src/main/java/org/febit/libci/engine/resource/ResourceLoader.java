@@ -15,6 +15,8 @@
  */
 package org.febit.libci.engine.resource;
 
+import org.febit.libci.engine.exception.ProvisionalException;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.util.Optional;
@@ -22,7 +24,7 @@ import java.util.stream.Stream;
 
 public interface ResourceLoader {
 
-    Stream<Resource> expand(Resource refer, String pattern);
+    Stream<Resource> expand(Resource refer, String pattern) throws ProvisionalException;
 
     Optional<Reader> tryOpen(Resource resource) throws IOException;
 }

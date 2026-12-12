@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.DocumentLoader;
 import org.febit.libci.engine.PipelineAssembler;
-import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
 import org.febit.libci.engine.resource.source.FileSystemSource;
 import org.febit.libci.engine.util.SpecMapper;
 
@@ -49,7 +48,6 @@ class SpecCasesTest {
     final FileSystemSource local = FileSystemSource.create(baseDir);
 
     final DocumentLoader.Builder loader = DocumentLoader.loader()
-            .resourceLoader(GenericPathResourceLoader.get())
             .resourceLoader(LibsProjectResourceLoader.of(LIBS_DIR));
 
     SpecCasesTest() throws IOException {

@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 @RequiredArgsConstructor
-public class GenericPathResourceLoader implements PathResourceLoader {
+public final class GenericPathResourceLoader implements PathResourceLoader {
 
     private static final GenericPathResourceLoader INSTANCE = new GenericPathResourceLoader();
 
