@@ -98,7 +98,7 @@ public class PipelinePlanner {
         var groupedByStage = run.jobs().values().stream()
                 .collect(Collectors.groupingBy(JobSpec::stage));
         for (var stage : stages) {
-            var specs = groupedByStage.get(stage.name());
+            var specs = groupedByStage.getOrDefault(stage.name(), List.of());
             for (var spec : specs) {
                 processJob(stage, spec);
             }
@@ -199,36 +199,28 @@ public class PipelinePlanner {
                         "Unsupported dependency scope " + scope
                                 + " for job " + job.slug());
             }
-            var maxStageIid = job.stageIid() - 1;
-            if (scope == JobDependency.Scope.SAME_OR_EARLIER_STAGE) {
-                maxStageIid = job.stageIid();
-            }
+            var maxStageIid = scope == JobDependency.Scope.SAME_OR_EARLIER_STAGE
+                    ? job.stageIid()
+                    : job.stageIid() - 1;
             var name = dep.job();
             var matrixList = JobSpec.Parallel.expand(dep.parallel());
             var hasMatrix = matrixList.size() != 1 || !matrixList.getFirst().isEmpty();
-            var matchedAny = false;
-            for (var pred : jobs) {
-                if (pred.stageIid() > maxStageIid) {
-                    continue;
-                }
-                if (!pred.name().equals(name)) {
-                    continue;
-                }
-                if (hasMatrix && !matrixList.contains(pred.matrixVars())) {
-                    continue;
-                }
-                relations.add(JobRelation.builder()
-                        .job(job.iid())
-                        .dependsOn(pred.iid())
-                        .optional(dep.optional())
-                        .artifacts(dep.artifacts())
-                        .build());
-                matchedAny = true;
-            }
-            if (!matchedAny && !dep.optional()) {
+            var matched = jobs.stream()
+                    .filter(pred -> pred.stageIid() <= maxStageIid)
+                    .filter(pred -> pred.name().equals(name))
+                    .filter(pred -> !hasMatrix || matrixList.contains(pred.matrixVars()))
+                    .map(pred -> JobRelation.builder()
+                            .job(job.iid())
+                            .dependsOn(pred.iid())
+                            .optional(dep.optional())
+                            .artifacts(dep.artifacts())
+                            .build())
+                    .toList();
+            if (matched.isEmpty() && !dep.optional()) {
                 throw new IllegalArgumentException(
                         "Required dependency has no matching planned job: " + dep);
             }
+            relations.addAll(matched);
         }
     }
 

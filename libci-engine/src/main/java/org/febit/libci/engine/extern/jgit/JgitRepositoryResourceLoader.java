@@ -87,7 +87,16 @@ public class JgitRepositoryResourceLoader implements PathResourceLoader, AutoClo
                             .setCredentialsProvider(credentialsProvider)
                             .setTransportConfigCallback(this::configure)
             );
-            return JgitRepositorySource.create(project, repo, ref);
+            var handedOff = false;
+            try {
+                var source = JgitRepositorySource.create(project, repo, ref);
+                handedOff = true;
+                return source;
+            } finally {
+                if (!handedOff) {
+                    repo.close();
+                }
+            }
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to fetch repo: " + repoUrl, e);
         } catch (GitAPIException e) {

@@ -187,7 +187,8 @@ ${script}\
                     bindings.each { binding ->
                         //noinspection GrUnresolvedAccess
                         ((Map<String, Object>) binding.arguments ?: [:]).each { name, v ->
-                            if (name != 'variable' && !name.endsWith('Variable')) {
+                            def isCredentialVar = name == 'variable' || name.endsWith('Variable')
+                            if (!isCredentialVar) {
                                 return
                             }
                             // TODO: security issue: exposing credential values.

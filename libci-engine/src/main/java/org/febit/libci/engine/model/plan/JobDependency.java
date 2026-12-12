@@ -61,7 +61,7 @@ public record JobDependency(
                 .artifacts(nvl(need.artifacts(), true));
         if (need.pipeline() != null) {
             if (need.project() != null || need.ref() != null) {
-                throw new IllegalArgumentException("Cannot specify both 'project' and 'pipeline' for a need");
+                throw new IllegalArgumentException("Cannot combine 'pipeline' with 'project' or 'ref' for a need");
             }
             builder.scope(Scope.PIPELINE)
                     .pipeline(need.pipeline());

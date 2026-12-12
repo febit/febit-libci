@@ -107,21 +107,23 @@ public class JobState implements State {
     }
 
     public void expect(Status status) {
-        if (this.statusRef.get() == status) {
+        var current = this.statusRef.get();
+        if (current == status) {
             return;
         }
         throw new IllegalStateException("Expect job status: " + status
-                + ", but current is: " + statusRef.get()
+                + ", but current is: " + current
                 + ", job: [" + plan().slug() + ']'
         );
     }
 
     public void expectCompleted() {
-        if (status().isCompleted()) {
+        var current = status();
+        if (current.isCompleted()) {
             return;
         }
         throw new IllegalStateException("Expect job to be completed"
-                + ", but current status is: " + status()
+                + ", but current status is: " + current
                 + ", job: [" + plan().slug() + ']'
         );
     }

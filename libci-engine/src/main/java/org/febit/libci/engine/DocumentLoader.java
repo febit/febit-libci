@@ -159,23 +159,23 @@ public class DocumentLoader {
         }
         parent.addLoaded(resId, inputs);
 
-        var linker = DocumentMerger.create(entry);
+        var nestedMerger = DocumentMerger.create(entry);
         var nested = NestLoaderContext.builder()
                 .parent(parent)
                 .entry(entry)
                 .inputs(inputs)
-                .documentMerger(linker)
+                .documentMerger(nestedMerger)
                 .build();
 
         try {
             load(nested);
         } catch (ProvisionalException ex) {
-            ex.track(linker.get().resource().id());
+            ex.track(nestedMerger.get().resource().id());
             throw ex;
         }
 
-        if (linker.isPresent()) {
-            var doc = linker.get();
+        if (nestedMerger.isPresent()) {
+            var doc = nestedMerger.get();
             parent.documentMerger().add(doc);
         }
     }
@@ -187,29 +187,37 @@ public class DocumentLoader {
             case COMPONENT -> consumer.accept(ComponentResource.from(include));
             case REMOTE -> consumer.accept(RemoteResource.from(include));
             case TEMPLATE -> consumer.accept(TemplateResource.from(include));
-            case LOCAL -> {
-                var pattern = include.local();
-                Objects.requireNonNull(pattern, "Local include requires a file pattern: " + include);
-                resources(context, context.entry(), pattern,
-                        res -> consumer.accept(res.withInclude(include)));
-            }
-            case PROJECT -> {
-                var project = include.project();
-                Objects.requireNonNull(project, "Project include requires a project name: " + include);
-                var patterns = include.file();
-                if (patterns == null || patterns.isEmpty()) {
-                    return;
-                }
-                var refer = ProjectResource.builder()
-                        .include(include)
-                        .project(project)
-                        .ref(include.ref())
-                        .path(".refer")
-                        .build();
-                for (var pattern : patterns) {
-                    resources(context, refer, pattern, consumer);
-                }
-            }
+            case LOCAL -> loadLocalResources(context, include, consumer);
+            case PROJECT -> loadProjectResources(context, include, consumer);
+        }
+    }
+
+    private static void loadLocalResources(
+            LoaderContext context, IncludeSpec include, ResourceConsumer consumer
+    ) throws ProvisionalException {
+        var pattern = include.local();
+        Objects.requireNonNull(pattern, "Local include requires a file pattern: " + include);
+        resources(context, context.entry(), pattern,
+                res -> consumer.accept(res.withInclude(include)));
+    }
+
+    private static void loadProjectResources(
+            LoaderContext context, IncludeSpec include, ResourceConsumer consumer
+    ) throws ProvisionalException {
+        var project = include.project();
+        Objects.requireNonNull(project, "Project include requires a project name: " + include);
+        var patterns = include.file();
+        if (patterns == null || patterns.isEmpty()) {
+            return;
+        }
+        var refer = ProjectResource.builder()
+                .include(include)
+                .project(project)
+                .ref(include.ref())
+                .path(".refer")
+                .build();
+        for (var pattern : patterns) {
+            resources(context, refer, pattern, consumer);
         }
     }
 
@@ -234,51 +242,71 @@ public class DocumentLoader {
     private static Optional<Document> tryLoadYaml(
             LoaderContext context
     ) throws ProvisionalException {
+        var readerOpt = openReader(context);
+        if (readerOpt.isEmpty()) {
+            return Optional.empty();
+        }
         var entry = context.entry();
-        Optional<Reader> readerOpt = Optional.empty();
+        try (var reader = readerOpt.get()) {
+            var data = YamlUtils.loader()
+                    .inputs(context.inputs())
+                    .vars(context.vars())
+                    .resource(entry)
+                    .source(reader)
+                    .load();
+            return Optional.of(Document.builder()
+                    .resource(entry)
+                    .raw(data)
+                    .build());
+        } catch (IOException e) {
+            throw ProvisionalException.resourceLoadFailed(e, entry.id());
+        }
+    }
+
+    private static Optional<Reader> openReader(
+            LoaderContext context
+    ) throws ProvisionalException {
+        var entry = context.entry();
+        Optional<Reader> selected = Optional.empty();
         for (var loader : context.resourceLoaders()) {
             Optional<Reader> opened;
             try {
                 opened = loader.tryOpen(entry);
             } catch (IOException e) {
+                selected.ifPresent(DocumentLoader::closeReader);
                 throw ProvisionalException.resourceOpenFailed(e, entry.id());
             }
             if (opened.isEmpty()) {
                 continue;
             }
-            if (readerOpt.isPresent()) {
-                var loaderNames = context.resourceLoaders().stream()
-                        .map(l -> l.getClass().getName())
-                        .toList();
-                throw ProvisionalException.ambiguousResource(
-                        "Multiple resource loaders can open resource: " + entry,
-                        entry.id(), loaderNames);
+            if (selected.isPresent()) {
+                throw rejectAmbiguous(context, selected.get(), opened.get());
             }
-            readerOpt = opened;
+            selected = opened;
         }
+        return selected;
+    }
 
-        if (readerOpt.isEmpty()) {
-            return Optional.empty();
-        }
+    private static ProvisionalException rejectAmbiguous(
+            LoaderContext context, Reader first, Reader second
+    ) {
+        closeReader(first);
+        closeReader(second);
+        var entry = context.entry();
+        var loaderNames = context.resourceLoaders().stream()
+                .map(l -> l.getClass().getName())
+                .toList();
+        return ProvisionalException.ambiguousResource(
+                "Multiple resource loaders can open resource: " + entry,
+                entry.id(), loaderNames);
+    }
 
-        var yamlLoader = YamlUtils.loader()
-                .inputs(context.inputs())
-                .vars(context.vars());
-
-        try (var reader = readerOpt.get()) {
-            var data = yamlLoader
-                    .resource(entry)
-                    .source(reader)
-                    .load();
-            var doc = Document.builder()
-                    .resource(entry)
-                    .raw(data)
-                    .build();
-            return Optional.of(doc);
+    private static void closeReader(Reader reader) {
+        try {
+            reader.close();
         } catch (IOException e) {
-            throw ProvisionalException.resourceLoadFailed(e, entry.id());
+            log.warn("Failed to close an unconsumed reader", e);
         }
-
     }
 
     @lombok.Builder(

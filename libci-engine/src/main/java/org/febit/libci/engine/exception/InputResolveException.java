@@ -50,10 +50,8 @@ public final class InputResolveException extends RuntimeException {
                 "Input '" + name + "' does not match regex: " + regex + '.');
     }
 
-    public static InputResolveException invalidInputFormat(
-            String name, String expected, @Nullable Throwable cause
-    ) {
-        var message = "Invalid format for input '" + name + "': expected " + expected + ".";
+    public static InputResolveException invalidInputFormat(String expected, @Nullable Throwable cause) {
+        var message = "Invalid input format: expected " + expected + ".";
         return cause == null
                 ? new InputResolveException(message)
                 : new InputResolveException(message, cause);

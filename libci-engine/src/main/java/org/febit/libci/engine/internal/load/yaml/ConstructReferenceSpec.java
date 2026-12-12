@@ -46,7 +46,7 @@ public class ConstructReferenceSpec implements ConstructNode {
         var paths = new ArrayList<String>(seq.getValue().size());
         for (var n : seq.getValue()) {
             if (!(n instanceof ScalarNode scalar)) {
-                throw new InputResolveException("Expected a string, but got " + node.getNodeType());
+                throw new InputResolveException("Expected a string, but got " + n.getNodeType());
             }
             paths.add(scalar.getValue());
         }

@@ -100,16 +100,15 @@ public class ReferenceResolver {
             }
             if (!(found instanceof Map<?, ?> map)) {
                 throw ProvisionalException.missingReference(
-                        "Cannot resolve reference segment '" + segment + "'"
-                                + ", expected a map but got: " + (found == null ? "null" : found.getClass().getName())
-                                + ", ref: " + ref,
+                        "Cannot resolve reference segment '%s', expected a map but got: %s, ref: %s"
+                                .formatted(segment, found == null ? "null" : found.getClass().getName(), ref),
                         segment, MissingReferenceException.Kind.SEGMENT);
             }
             found = map.get(segment);
             if (found == null && i < size - 1) {
                 throw ProvisionalException.missingReference(
-                        "Cannot resolve reference segment '" + segment + "'"
-                                + ", segment not found in map, ref: " + ref,
+                        "Cannot resolve reference segment '%s', segment not found in map, ref: %s"
+                                .formatted(segment, ref),
                         segment, MissingReferenceException.Kind.SEGMENT);
             }
         }

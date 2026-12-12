@@ -68,7 +68,7 @@ public class ScmPredefined {
         var message = props.get(GitCommitField.SUBJECT);
         var body = props.get(GitCommitField.BODY);
         if (StringUtils.isNotBlank(body)) {
-            message += "\n\n" + props.get(GitCommitField.BODY);
+            message = message == null ? body : message + "\n\n" + body;
         }
         Predefined.CI_COMMIT_MESSAGE.set(vars, message);
     }

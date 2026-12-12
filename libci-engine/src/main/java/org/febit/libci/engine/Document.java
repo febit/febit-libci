@@ -94,6 +94,7 @@ public class Document implements Serializable {
 
     public void clearIncludes() {
         this.raw.remove(Keywords.INCLUDE);
+        this.inlined.reset();
     }
 
 }

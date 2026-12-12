@@ -37,8 +37,9 @@ public class VariableValueInstantiator extends ValueInstantiator.Base {
         try {
             builder = type.getConstructor().newInstance();
         } catch (Exception e) {
+            var root = e.getCause() == null ? e : e.getCause();
             return context.reportBadDefinition(_valueType,
-                    "Cannot create variable instance using default constructor: " + e.getMessage());
+                    "Cannot create variable instance using default constructor: " + root);
         }
         if (builder instanceof IVariable.IBuilder<?> variableBuilder) {
             return variableBuilder;

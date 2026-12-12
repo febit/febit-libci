@@ -31,7 +31,7 @@ public class GitRefPolicy {
     private static final Pattern RE_PROTECTED = Pattern.compile("^releases?[-/_].+");
 
     public static boolean isProtected(@Nullable String ref) {
-        ref = normalize(ref);
+        ref = ref == null ? null : ref.toLowerCase(Locale.ROOT);
         if (ref == null) {
             return false;
         }
@@ -50,10 +50,5 @@ public class GitRefPolicy {
 
     public static String slug(@Nullable String ref) {
         return SlugUtils.resolve(ref);
-    }
-
-    @Nullable
-    private static String normalize(@Nullable String ref) {
-        return ref == null ? null : ref.toLowerCase(Locale.ROOT);
     }
 }

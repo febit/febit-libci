@@ -60,10 +60,6 @@ public record ArchiveSource(
         return normalized;
     }
 
-    private static String readContent(ArchiveInputStream<?> archive) throws IOException {
-        return IOUtils.toString(archive, StandardCharsets.UTF_8);
-    }
-
     public static ArchiveSource load(ArchiveInputStream<?> archive) throws IOException {
         var entries = new TreeMap<String, String>();
         ArchiveEntry entry;
@@ -73,7 +69,7 @@ public record ArchiveSource(
                 continue;
             }
             log.debug("Extract YAML file content: {}", name);
-            var content = readContent(archive);
+            var content = IOUtils.toString(archive, StandardCharsets.UTF_8);
             entries.put(name, content);
         }
         return new ArchiveSource(

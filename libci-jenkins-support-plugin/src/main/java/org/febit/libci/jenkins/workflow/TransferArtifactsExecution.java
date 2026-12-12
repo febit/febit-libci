@@ -18,7 +18,7 @@ package org.febit.libci.jenkins.workflow;
 import hudson.FilePath;
 import hudson.model.TaskListener;
 import hudson.remoting.VirtualChannel;
-import jenkins.MasterToSlaveFileCallable;
+import jenkins.agents.ControllerToAgentFileCallable;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousStepExecution;
 
@@ -80,7 +80,7 @@ public class TransferArtifactsExecution extends SynchronousStepExecution<Object>
         return getContext().get(TaskListener.class).getLogger();
     }
 
-    private static class TransferArtifactsCallable extends MasterToSlaveFileCallable<TransferArtifactsResult> {
+    private static class TransferArtifactsCallable implements ControllerToAgentFileCallable<TransferArtifactsResult> {
         @Serial
         private static final long serialVersionUID = 1L;
 

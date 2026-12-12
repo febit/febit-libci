@@ -35,7 +35,7 @@ public interface VarSupplier extends Serializable {
      * Groovy-style getter.
      *
      * @param key the variable name
-     * @return the variable value
+     * @return the variable value, or {@code null} if undefined
      */
     @Nullable
     @SuppressWarnings({"unused"})

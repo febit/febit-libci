@@ -149,13 +149,14 @@ class JobPlanner {
                 execution.finish()
                 def result = state.result()
                 def retry = execution.retry()
+                def isOk = execution.isExitCodeAllowed()
                 echo """\
 ==== JOB EXECUTION SUMMARY =====
   Name:   ${spec.name()}
   Stage:  ${spec.stage()}
   Slug:   ${state.plan().slug()}
   Code:   ${result.code()}
-  Is OK:  ${execution.isExitCodeAllowed()}
+  Is OK:  ${isOk}
   Result: ${result.kind()}
   Reason: ${result.reason()}
   Retry:  ${retry.attempt()} / ${retry.max()}
@@ -163,7 +164,7 @@ class JobPlanner {
 """
                 if (result.isFailed()) {
                     ctx.noticeStageStatus(
-                        execution.isExitCodeAllowed() ? 'UNSTABLE' : 'FAILURE',
+                        isOk ? 'UNSTABLE' : 'FAILURE',
                         "Job failed with result: ${result.kind()} - ${result.reason()}."
                     )
                 }
@@ -424,21 +425,21 @@ ${script}\
             } as Closure<T>
         }
 
-        private String buildPrepareWorkspaceScript() {
-            def baseDir = ctx.dirs.ws
-            def prefix = "${baseDir}/"
-
-            def lowerDirs = [
-                ctx.dirs.source
-            ]
-
+        private List<String> overlayLowerDirs(String prefix) {
+            def lowerDirs = [ctx.dirs.source]
             def deps = execution.artifactDependencies()
             def artifacts = ctx.dirs.artifacts
             lowerDirs.addAll(
                 deps.collect { artifacts[it] }
                     .findAll { it != null }
             )
-            lowerDirs = lowerDirs.collect { Strings.CS.removeStart(it, prefix) }
+            return lowerDirs.collect { Strings.CS.removeStart(it, prefix) }
+        }
+
+        private String buildPrepareWorkspaceScript() {
+            def baseDir = ctx.dirs.ws
+            def prefix = "${baseDir}/"
+            def lowerDirs = overlayLowerDirs(prefix)
 
             def script = """\
 #!/usr/bin/env bash
@@ -546,12 +547,10 @@ fi
             snippets.add ''
             snippets.add "export CI_JOB_STATUS='${state.ciJobStatus()}'"
 
-            if (!spec.afterScript().isEmpty()) {
-                snippets.add ''
-                snippets.add 'echo "# After Script"'
-                spec.afterScript().each {
-                    CommandFormat.appendWithEchoHeader(it, snippets)
-                }
+            snippets.add ''
+            snippets.add 'echo "# After Script"'
+            spec.afterScript().each {
+                CommandFormat.appendWithEchoHeader(it, snippets)
             }
             return snippets.join('\n')
         }
@@ -576,8 +575,8 @@ fi
                     processCaches()
                 } catch (Throwable ex) {
                     echo "[WARNING] Failed to process mounts for caches" +
-                        ", job will continue without cache mounts"
-                    ". Error: ${ex.getMessage()}"
+                        ", job will continue without cache mounts" +
+                        ". Error: ${ex.getMessage()}"
                     if (isDebugEnabled(vars)) {
                         ex.printStackTrace()
                     }

@@ -57,7 +57,7 @@ public class InputFormat {
             }
             return Long.parseLong(str);
         } catch (NumberFormatException e) {
-            throw InputResolveException.invalidInputFormat("not a number", HeaderSpec.InputType.NUMBER.getValue(), e);
+            throw InputResolveException.invalidInputFormat(HeaderSpec.InputType.NUMBER.getValue(), e);
         }
     }
 
@@ -78,7 +78,7 @@ public class InputFormat {
         if (raw instanceof List<?> list) {
             return (List<Object>) list;
         }
-        throw InputResolveException.invalidInputFormat("not an array", HeaderSpec.InputType.ARRAY.getValue(), null);
+        throw InputResolveException.invalidInputFormat(HeaderSpec.InputType.ARRAY.getValue(), null);
     }
 
     @Nullable
@@ -92,7 +92,7 @@ public class InputFormat {
         }
         var bool = BooleanUtils.toBooleanObject(str);
         if (bool == null) {
-            throw InputResolveException.invalidInputFormat("not a boolean", HeaderSpec.InputType.BOOLEAN.getValue(), null);
+            throw InputResolveException.invalidInputFormat(HeaderSpec.InputType.BOOLEAN.getValue(), null);
         }
         return bool;
     }

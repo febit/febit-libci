@@ -63,6 +63,9 @@ class LibciConfig {
         GitScmMetadata getMetadata() {
             if (!metadata) {
                 metadata = GitMetadataParser.fromRepoUrl(url)
+                if (!metadata) {
+                    throw new IllegalArgumentException("Cannot parse SCM repository URL: ${url}")
+                }
             }
             return metadata
         }

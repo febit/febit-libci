@@ -68,29 +68,21 @@ public class PipelineAssembler {
     }
 
     public static PipelineSpec assemble(Document doc) {
-        return create(doc).assemble0();
+        return create(doc).assemble();
     }
 
-    private static HashMap<String, Object> jobDefaultsFallback() {
-        return JobDefaultsFallback.FALLBACK;
-    }
-
-    private PipelineSpec assemble0() {
+    private PipelineSpec assemble() {
         try {
-            return assemble();
+            stages();
+            vars();
+            workflow();
+            defaultSection();
+            jobs();
+            return builder.build();
         } catch (ProvisionalException ex) {
             ex.track(doc.resource().id());
             throw ex.seal();
         }
-    }
-
-    private PipelineSpec assemble() throws ProvisionalException {
-        stages();
-        vars();
-        workflow();
-        defaultSection();
-        jobs();
-        return builder.build();
     }
 
     private void stages() {
@@ -172,7 +164,7 @@ public class PipelineAssembler {
             // If the job does not inherit all default values,
             //    NON-NULLABLE fields in JobSpec may be missing,
             //    so we need to fall back to the hardcoded defaults.
-            DocumentUtils.inherit(data, jobDefaultsFallback(), InheritPolicy.all());
+            DocumentUtils.inherit(data, JobDefaultsFallback.FALLBACK, InheritPolicy.all());
         }
 
         data.put("name", name);

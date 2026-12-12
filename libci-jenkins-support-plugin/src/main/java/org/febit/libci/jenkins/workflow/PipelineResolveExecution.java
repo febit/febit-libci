@@ -23,7 +23,6 @@ import hudson.FilePath;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.util.Secret;
-import org.febit.lang.UncheckedException;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousStepExecution;
 
@@ -42,7 +41,6 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
-import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.List;
 
@@ -139,15 +137,8 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
         }
     }
 
-    private PrintStream logger() {
-        try {
-            return getContext().get(TaskListener.class).getLogger();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new UncheckedException(e);
-        }
+    private PrintStream logger() throws IOException, InterruptedException {
+        return getContext().get(TaskListener.class).getLogger();
     }
 
     private PathSource loadWorkspaceYaml(FilePath workspace) throws IOException, InterruptedException {

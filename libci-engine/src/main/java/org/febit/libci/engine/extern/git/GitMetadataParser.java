@@ -133,16 +133,12 @@ public class GitMetadataParser {
         if (path == null) {
             return null;
         }
-        path = trimEndSlash(path);
+        path = CS.removeEnd(path, "/");
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
         path = CS.removeEnd(path, GIT_EXT_SUFFIX);
         return path.isEmpty() ? null : path;
-    }
-
-    private static String trimEndSlash(String value) {
-        return CS.removeEnd(value, "/");
     }
 
 }

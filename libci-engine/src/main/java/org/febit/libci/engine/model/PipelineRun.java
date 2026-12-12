@@ -19,6 +19,8 @@ import org.febit.libci.engine.util.Immutables;
 import org.febit.libci.engine.var.VarsHeap;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
+import org.jspecify.annotations.Nullable;
+
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,7 @@ public record PipelineRun(
      * @param name job name
      * @return the job, or {@code null} if no such job exists
      */
+    @Nullable
     public JobSpec job(String name) {
         return jobs.get(name);
     }

@@ -64,6 +64,21 @@ class PipelinePlannerTest {
         }
 
         @Test
+        void stagesWithoutJobsDoNotBreakPlanning() {
+            var spec = newSpec(
+                    List.of("prepare", "empty", "build"),
+                    newJob("build-app", "build", null, null)
+            );
+
+            var plan = plan(spec);
+
+            assertDoesNotThrow(() -> plan(spec));
+            assertEquals(1, plan.stages().size());
+            assertEquals(1, plan.jobs().size());
+            assertEquals("build", plan.stages().getFirst().name());
+        }
+
+        @Test
         void assignsSequentialJobIidsAcrossStages() {
             var spec = newSpec(
                     List.of("prepare", "build", "verify"),

@@ -29,10 +29,10 @@ public record InheritPolicy(
     private static final InheritPolicy NONE = new InheritPolicy(Kind.NONE, List.of());
 
     public InheritPolicy {
-        switch (kind) {
-            case ALL, NONE -> list = List.of();
-            case ONLY -> list = List.copyOf(list);
-        }
+        list = switch (kind) {
+            case ALL, NONE -> List.of();
+            case ONLY -> List.copyOf(list);
+        };
     }
 
     public boolean isAllowed(String name) {

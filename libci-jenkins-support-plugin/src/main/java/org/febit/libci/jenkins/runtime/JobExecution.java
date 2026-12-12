@@ -127,7 +127,7 @@ public class JobExecution implements Serializable {
     public boolean shouldRunAfterScript() {
         return switch (job.result().kind()) {
             case SKIPPED, SCRIPT_TIMEOUT -> false;
-            default -> true;
+            case NONE, SUCCESS, SCRIPT_FAILURE, GENERIC_FAILURE -> true;
         };
     }
 
@@ -151,7 +151,7 @@ public class JobExecution implements Serializable {
         if (code == null) {
             return false;
         }
-        if (code == 0) {
+        if (isOkCode(code)) {
             return true;
         }
         var allowFailure = expandedSpecRef.get().allowFailure();
@@ -236,13 +236,7 @@ public class JobExecution implements Serializable {
                 return () -> fastWhenCheck;
             }
 
-            var depStates = new ArrayList<JobStateDependency>();
-            var relations = context.plan().relationsOfJob(job.plan().iid());
-            for (var rel : relations) {
-                var dependedPlan = context.plan().job(rel.dependsOn());
-                var state = context.states().of(dependedPlan);
-                depStates.add(new JobStateDependency(state, rel.optional()));
-            }
+            var depStates = dependencyStates();
             if (!depStates.isEmpty()) {
                 return () -> decideByDependJobs(depStates, when);
             }
@@ -252,7 +246,17 @@ public class JobExecution implements Serializable {
             return () -> nvl(when(when), ScheduleResult::ready);
         }
 
-        private @Nullable ScheduleResult validateSupported(JobDependency dependency) {
+        private List<JobStateDependency> dependencyStates() {
+            var depStates = new ArrayList<JobStateDependency>();
+            for (var rel : context.plan().relationsOfJob(job.plan().iid())) {
+                var dependedPlan = context.plan().job(rel.dependsOn());
+                depStates.add(new JobStateDependency(context.states().of(dependedPlan), rel.optional()));
+            }
+            return depStates;
+        }
+
+        @Nullable
+        private ScheduleResult validateSupported(JobDependency dependency) {
             var scope = dependency.scope();
             if (scope == JobDependency.Scope.PROJECT
                     || scope == JobDependency.Scope.PIPELINE) {
@@ -267,14 +271,14 @@ public class JobExecution implements Serializable {
                 if (!state.status().isArchived()) {
                     return ScheduleResult.pending("Waiting for dependent job to complete: " + state.plan().name());
                 }
-                if (state.result().isFailed()) {
-                    if (!dep.optional()) {
-                        return ScheduleResult.canceled(
-                                "Dependent job failed, and it's not optional: " + state.plan().name());
-                    } else {
-                        log.debug("Dependent job failed, but it's optional, continue scheduling: {}", state.plan().name());
-                    }
+                if (!state.result().isFailed()) {
+                    continue;
                 }
+                if (!dep.optional()) {
+                    return ScheduleResult.canceled(
+                            "Dependent job failed, and it's not optional: " + state.plan().name());
+                }
+                log.debug("Dependent job failed, but it's optional, continue scheduling: {}", state.plan().name());
             }
             return requireNonNull(nvl(
                     when(when),
@@ -282,43 +286,38 @@ public class JobExecution implements Serializable {
             ));
         }
 
-        private @Nullable ScheduleResult when(JobSpec.When when) {
-            if (when == JobSpec.When.ALWAYS) {
-                return null;
-            }
-            if (when == JobSpec.When.NEVER) {
-                return ScheduleResult.canceled("Expected to never run");
-            }
-            if (when == JobSpec.When.DELAYED) {
-                var stageStartedAt = stage().startedAt();
-                if (stageStartedAt == null) {
-                    return ScheduleResult.pending("Delayed job, waiting for stage to start");
+        @Nullable
+        private ScheduleResult when(JobSpec.When when) {
+            return switch (when) {
+                case ALWAYS -> null;
+                case NEVER -> ScheduleResult.canceled("Expected to never run");
+                case ON_SUCCESS -> context.isFailed()
+                        ? ScheduleResult.canceled("Expected to run on success, but pipeline is already failed")
+                        : null;
+                case ON_FAILURE -> !context.isFailed()
+                        ? ScheduleResult.canceled("Expected to run on failure, and pipeline is not failed")
+                        : null;
+                case MANUAL -> {
+                    var msg = unexpandedSpec().manualConfirmation();
+                    yield ScheduleResult.manual(isEmpty(msg) ? "Are you sure to run this job?" : msg);
                 }
-                var delay = unexpandedSpec().startIn();
-                if (delay == null) {
-                    return ScheduleResult.failed("Delayed job must specify start_in delay");
-                }
-                var scheduledAt = stageStartedAt.plus(delay);
-                var now = context.clock().instant();
-                if (now.isBefore(scheduledAt)) {
-                    return ScheduleResult.pending("Delayed job, waiting for scheduled time: " + scheduledAt);
-                }
-                return null;
+                case DELAYED -> whenDelayed();
+            };
+        }
+
+        @Nullable
+        private ScheduleResult whenDelayed() {
+            var stageStartedAt = stage().startedAt();
+            if (stageStartedAt == null) {
+                return ScheduleResult.pending("Delayed job, waiting for stage to start");
             }
-            if (when == JobSpec.When.MANUAL) {
-                var msg = unexpandedSpec().manualConfirmation();
-                if (isEmpty(msg)) {
-                    msg = "Are you sure to run this job?";
-                }
-                return ScheduleResult.manual(msg);
+            var delay = unexpandedSpec().startIn();
+            if (delay == null) {
+                return ScheduleResult.failed("Delayed job must specify start_in delay");
             }
-            if (context.isFailed() && when == JobSpec.When.ON_SUCCESS) {
-                return ScheduleResult.canceled(
-                        "Expected to run on success, but pipeline is already failed");
-            }
-            if (!context.isFailed() && when == JobSpec.When.ON_FAILURE) {
-                return ScheduleResult.canceled(
-                        "Expected to run on failure, and pipeline is not failed");
+            var scheduledAt = stageStartedAt.plus(delay);
+            if (context.clock().instant().isBefore(scheduledAt)) {
+                return ScheduleResult.pending("Delayed job, waiting for scheduled time: " + scheduledAt);
             }
             return null;
         }
@@ -340,7 +339,7 @@ public class JobExecution implements Serializable {
 
         public void prepare(int max) {
             this.max = Math.max(0, max);
-            LIBCI_JOB_RETRY_MAX.set(job.vars(), max);
+            LIBCI_JOB_RETRY_MAX.set(job.vars(), this.max);
         }
 
         public synchronized int beginAttempt() {

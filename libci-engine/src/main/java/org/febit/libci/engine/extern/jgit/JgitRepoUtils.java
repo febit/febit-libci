@@ -29,6 +29,7 @@ import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.transport.FetchResult;
 import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.TagOpt;
 import org.eclipse.jgit.treewalk.TreeWalk;
@@ -126,6 +127,7 @@ public class JgitRepoUtils {
         var repo = new InMemoryRepository.Builder()
                 .setRepositoryDescription(new DfsRepositoryDescription())
                 .build();
+        var handedOff = false;
         try (var git = new Git(repo)) {
             var sourceRef = normalizeRefSpecSource(ref);
             // JGit 7.8.1+ only accepts refs/ targets, so HEAD cannot be a fetch
@@ -149,24 +151,30 @@ public class JgitRepoUtils {
                 throw new RefNotFoundException("No matching refs found for: " + ref);
             }
             if (Constants.HEAD.equals(sourceRef)) {
-                // Use the commit written by this fetch, not the remote HEAD.
-                ObjectId headId = null;
-                for (var update : result.getTrackingRefUpdates()) {
-                    if (destRef.equals(update.getLocalName())) {
-                        headId = update.getNewObjectId();
-                        break;
-                    }
-                }
-                if (headId == null) {
-                    throw new RefNotFoundException("Fetched HEAD but no commit at: " + destRef);
-                }
-                var headUpdate = repo.updateRef(Constants.HEAD);
-                headUpdate.setNewObjectId(headId);
-                headUpdate.forceUpdate();
-                repo.updateRef(destRef).delete();
+                detachHead(repo, destRef, result);
+            }
+            handedOff = true;
+        } finally {
+            if (!handedOff) {
+                repo.close();
             }
         }
         return repo;
+    }
+
+    private static void detachHead(
+            Repository repo, String destRef, FetchResult result
+    ) throws IOException, GitAPIException {
+        // Use the commit written by this fetch, not the remote HEAD.
+        var headUpdateResult = result.getTrackingRefUpdates().stream()
+                .filter(update -> destRef.equals(update.getLocalName()))
+                .findFirst()
+                .orElseThrow(() -> new RefNotFoundException(
+                        "Fetched HEAD but no commit at: " + destRef));
+        var headUpdate = repo.updateRef(Constants.HEAD);
+        headUpdate.setNewObjectId(headUpdateResult.getNewObjectId());
+        headUpdate.forceUpdate();
+        repo.updateRef(destRef).delete();
     }
 
     /**
@@ -276,16 +284,16 @@ public class JgitRepoUtils {
             return null;
         }
         // HEAD is advertised as a symbolic ref; resolve the branch it points to.
-        if (Constants.HEAD.equals(remoteRef)) {
-            for (var it : refs) {
-                if (Constants.HEAD.equals(it.getName())
-                        && it.isSymbolic()
-                        && it.getTarget() != null) {
-                    return it.getTarget().getName();
-                }
-            }
+        if (!Constants.HEAD.equals(remoteRef)) {
+            return found;
         }
-        return found;
+        return refs.stream()
+                .filter(it -> Constants.HEAD.equals(it.getName()) && it.isSymbolic())
+                .map(Ref::getTarget)
+                .filter(target -> target != null)
+                .findFirst()
+                .map(Ref::getName)
+                .orElse(found);
     }
 
     /**

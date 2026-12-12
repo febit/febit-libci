@@ -93,6 +93,16 @@ class ScmPredefinedTest {
     }
 
     @Test
+    void commitWithoutSubject() {
+        var vars = VarsHeapImpl.create();
+        var props = Map.<GitCommitField, String>of(
+                GitCommitField.BODY, "detailed body"
+        );
+        ScmPredefined.commit(vars, props);
+        assertEquals("detailed body", vars.get(Predefined.CI_COMMIT_MESSAGE));
+    }
+
+    @Test
     void commitEmpty() {
         var vars = VarsHeapImpl.create();
         ScmPredefined.commit(vars, Map.of());

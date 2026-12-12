@@ -23,6 +23,7 @@ import org.febit.libci.engine.var.VarSupplier;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,6 +64,17 @@ class InputPatternsTest {
         assertEquals(false, InputPatterns.expand("$[[inputs.False]]", inputs, vars));
         assertEquals("false X", InputPatterns.expand("$[[inputs.False]] X", inputs, vars));
         assertEquals("a", InputPatterns.expand("$[[inputs.A]]", inputs, vars));
+    }
+
+    @Test
+    void eachPlaceholderResolvedOnce() {
+        var calls = new AtomicInteger();
+        var counting = (InputSupplier) key -> {
+            calls.incrementAndGet();
+            return "v";
+        };
+        InputPatterns.expand("x$[[inputs.k]]y", counting, vars);
+        assertEquals(1, calls.get());
     }
 
     @Test

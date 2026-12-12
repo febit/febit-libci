@@ -55,6 +55,21 @@ class DocumentTest {
     }
 
     @Test
+    void clearIncludesInvalidatesInlinedCache() throws ProvisionalException {
+        var resource = new RemoteResource("https://example.com/ci.yaml", null, null);
+        var doc = Document.builder()
+                .resource(resource)
+                .raw(new LinkedHashMap<>(Map.of(
+                        "include", List.of(Map.of("local", "child.yml")),
+                        "stages", List.of("build")
+                )))
+                .build();
+        assertTrue(doc.inlined().containsKey("include"));
+        doc.clearIncludes();
+        assertFalse(doc.inlined().containsKey("include"));
+    }
+
+    @Test
     void evaluateIncludes() throws ProvisionalException {
         var resource = new RemoteResource("https://example.com/ci.yaml", null, null);
         var doc = Document.builder()

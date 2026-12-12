@@ -63,7 +63,7 @@ public class InputPatterns {
 
         var buf = new StringBuilder(pattern.length());
         buf.append(pattern, 0, startIdx);
-        buf.append(pipeline(segment, inputs, vars));
+        buf.append(value);
         for (; ; ) {
             startIdx = pattern.indexOf(START, offset);
             if (startIdx < 0) {
@@ -103,17 +103,16 @@ public class InputPatterns {
 
         for (int i = 1; i < parts.length; i++) {
             var function = parts[i];
+            if (function.startsWith(FUNC_TRUNCATE)) {
+                value = Functions.truncate(value, function);
+                continue;
+            }
             value = switch (function) {
                 case "expand_vars" -> Functions.expandVars(value, vars);
                 case "trim" -> Functions.stringifyMapper(value, StringUtils::trim);
                 case "lower" -> Functions.stringifyMapper(value, StringUtils::lowerCase);
                 case "upper" -> Functions.stringifyMapper(value, StringUtils::upperCase);
-                default -> {
-                    if (function.startsWith(FUNC_TRUNCATE)) {
-                        yield Functions.truncate(value, function);
-                    }
-                    throw InputResolveException.unsupportedFunction(function);
-                }
+                default -> throw InputResolveException.unsupportedFunction(function);
             };
         }
         return value;

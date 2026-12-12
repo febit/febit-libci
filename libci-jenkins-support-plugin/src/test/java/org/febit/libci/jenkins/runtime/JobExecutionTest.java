@@ -71,6 +71,23 @@ class JobExecutionTest {
     }
 
     @Test
+    void afterScriptDecisionCoversEveryResultKind() {
+        var expected = Map.of(
+                JobState.ResultKind.NONE, true,
+                JobState.ResultKind.SUCCESS, true,
+                JobState.ResultKind.SCRIPT_FAILURE, true,
+                JobState.ResultKind.GENERIC_FAILURE, true,
+                JobState.ResultKind.SKIPPED, false,
+                JobState.ResultKind.SCRIPT_TIMEOUT, false
+        );
+        for (var entry : expected.entrySet()) {
+            var exec = newExec(0, List.of(JobSpec.RetryWhen.ALWAYS));
+            fail(exec.job(), entry.getKey(), 0, null);
+            assertEquals(entry.getValue(), exec.shouldRunAfterScript(), entry.getKey().name());
+        }
+    }
+
+    @Test
     void beginAttemptThrowsWhenRetryAttemptExceedsMaxLimit() {
         var exec = newExec(0, List.of(JobSpec.RetryWhen.ALWAYS));
         var retry = exec.retry();

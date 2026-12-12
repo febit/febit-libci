@@ -154,6 +154,8 @@ class LibciSetup {
 
     private class PredefinedVars {
 
+        private static final int MR_DESCRIPTION_MAX_LENGTH = 2700
+
         void setup() {
             env()
             customInput()
@@ -257,9 +259,9 @@ class LibciSetup {
 
             def description = vars['gitlabMergeRequestDescription'] ?: ''
             def descTruncated = false
-            if (description.length() > 2700) {
+            if (description.length() > MR_DESCRIPTION_MAX_LENGTH) {
                 descTruncated = true
-                description = description.substring(0, 2700)
+                description = description.substring(0, MR_DESCRIPTION_MAX_LENGTH)
             }
 
             CI_MERGE_REQUEST_ASSIGNEES.pattern(vars, '$gitlabMergeRequestAssignee')
