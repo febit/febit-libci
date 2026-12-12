@@ -16,14 +16,14 @@
 package org.febit.libci.engine.predefined;
 
 import org.febit.libci.engine.var.IDefined;
-import org.febit.libci.engine.var.VarDefinedPhase;
+import org.febit.libci.engine.var.VarOrigin;
 
 import lombok.experimental.Accessors;
 
-import static org.febit.libci.engine.var.VarDefinedPhase.PERSISTED_JOB;
-import static org.febit.libci.engine.var.VarDefinedPhase.PERSISTED_PIPELINE;
-import static org.febit.libci.engine.var.VarDefinedPhase.PREDEFINED_JOB;
-import static org.febit.libci.engine.var.VarDefinedPhase.UNDEFINED;
+import static org.febit.libci.engine.var.VarOrigin.PERSISTED_JOB;
+import static org.febit.libci.engine.var.VarOrigin.PERSISTED_PIPELINE;
+import static org.febit.libci.engine.var.VarOrigin.PREDEFINED_JOB;
+import static org.febit.libci.engine.var.VarOrigin.UNDEFINED;
 
 @Accessors(fluent = true)
 @lombok.RequiredArgsConstructor
@@ -49,5 +49,5 @@ public enum LibciPredefined implements IDefined {
     public static final String __LIBCI_ = "__LIBCI_"; // NOPMD
 
     @lombok.Getter
-    private final VarDefinedPhase phase;
+    private final VarOrigin origin;
 }

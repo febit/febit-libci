@@ -179,7 +179,7 @@ public class VarExpander {
                 desc.expandableProps().size() + desc.plainProps().size()
         );
         for (var prop : desc.expandableProps()) {
-            var raw = prop.callGetter(bean);
+            var raw = prop.read(bean);
             if (raw == null) {
                 props.put(prop.name(), null);
                 continue;
@@ -195,7 +195,7 @@ public class VarExpander {
         }
         for (var prop : desc.plainProps()) {
             props.put(prop.name(),
-                    prop.callGetter(bean)
+                    prop.read(bean)
             );
         }
         return (T) SpecMapper.toBean(props, bean.getClass());
@@ -210,7 +210,7 @@ public class VarExpander {
         if (anno == null) {
             return Optional.empty();
         }
-        if (!phase.isTarget(anno.phase())) {
+        if (!phase.covers(anno.phase())) {
             return Optional.empty();
         }
         var props = properties(type);
@@ -219,7 +219,7 @@ public class VarExpander {
         var plain = new ArrayList<PropertyDescription>(props.size());
 
         for (var prop : props) {
-            if (phase.isTarget(prop.phase())) {
+            if (phase.covers(prop.phase())) {
                 expandable.add(prop);
             } else {
                 plain.add(prop);
@@ -275,7 +275,7 @@ public class VarExpander {
         }
 
         @Nullable
-        public Object callGetter(Object bean) {
+        public Object read(Object bean) {
             try {
                 return getter().callOn(bean);
             } catch (Exception e) {

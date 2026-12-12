@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.internal.rule;
 
-import org.febit.libci.engine.internal.rule.ir.IExpr;
+import org.febit.libci.engine.internal.rule.ir.Expr;
 import org.febit.libci.engine.rule.RuleEvaluationException;
 
 import java.util.ArrayList;
@@ -23,13 +23,13 @@ import java.util.List;
 
 public class MutableRuleEvaluationException extends RuntimeException {
 
-    private final List<IExpr> stack = new ArrayList<>();
+    private final List<Expr> stack = new ArrayList<>();
 
     public MutableRuleEvaluationException(String message) {
         super(message);
     }
 
-    public MutableRuleEvaluationException track(IExpr expr) {
+    public MutableRuleEvaluationException track(Expr expr) {
         stack.add(expr);
         return this;
     }

@@ -21,8 +21,8 @@ import org.febit.libci.engine.internal.rule.parser.Operators;
 import org.febit.libci.engine.internal.rule.parser.Token;
 
 public record NotEmptyPredicate(
-        IValue value
-) implements IPredicate {
+        Value value
+) implements Predicate {
 
     @Override
     public boolean eval(Context context) {

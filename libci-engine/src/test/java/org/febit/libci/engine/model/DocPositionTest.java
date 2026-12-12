@@ -72,9 +72,9 @@ class DocPositionTest {
     }
 
     @Test
-    void implementsISpec() {
-        assertInstanceOf(ISpec.class, DocPosition.NONE);
-        assertInstanceOf(ISpec.class, DocPosition.of(1, 1));
+    void implementsSpec() {
+        assertInstanceOf(Spec.class, DocPosition.NONE);
+        assertInstanceOf(Spec.class, DocPosition.of(1, 1));
     }
 
     @Test

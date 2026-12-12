@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.model;
 
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.Immutables;
 
 import lombok.Singular;
@@ -27,7 +27,7 @@ import java.util.SortedMap;
         builderClassName = "Builder"
 )
 public record PipelineSpec(
-        @lombok.NonNull VariablesSpec<IVariable> variables,
+        @lombok.NonNull VariablesSpec<Variable> variables,
         @lombok.NonNull WorkflowSpec workflow,
         @lombok.NonNull List<String> stages,
 

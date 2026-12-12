@@ -49,7 +49,7 @@ public record RuleExistsSpec(
         @Nullable
         @Expandable(phase = ExpandPhase.RUN)
         String ref
-) implements ISpec {
+) implements Spec {
 
     public RuleExistsSpec {
         paths = Immutables.of(paths);

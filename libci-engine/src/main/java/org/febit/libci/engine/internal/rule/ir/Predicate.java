@@ -13,16 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.febit.libci.engine.model;
+package org.febit.libci.engine.internal.rule.ir;
 
-import org.jspecify.annotations.Nullable;
+import org.febit.libci.engine.internal.rule.Context;
 
-public interface IRule {
+public sealed interface Predicate extends Expr permits BiPredicate, BiPredicateChain, NotEmptyPredicate {
 
-    @Nullable
-    String if0();
-
-    RuleChangesSpec changes();
-
-    RuleExistsSpec exists();
+    boolean eval(Context context);
 }

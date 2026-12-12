@@ -1,6 +1,6 @@
 package febit.libci
 
-import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarOrigin
 import org.febit.libci.engine.var.VarsHeapImpl
 import org.junit.jupiter.api.Test
 
@@ -11,7 +11,7 @@ class EnvVarsTest {
     @Test
     void exposesPlainVariables() {
         def heap = VarsHeapImpl.create()
-        heap.direct(VarDefinedPhase.DEFINED_JOB, 'PLAIN', 'v')
+        heap.direct(VarOrigin.DEFINED_JOB, 'PLAIN', 'v')
 
         assertThat(EnvVars.from(heap)).containsExactly('PLAIN=v')
     }
@@ -19,8 +19,8 @@ class EnvVarsTest {
     @Test
     void sortsVariables() {
         def heap = VarsHeapImpl.create()
-        heap.direct(VarDefinedPhase.DEFINED_JOB, 'B', '2')
-        heap.direct(VarDefinedPhase.DEFINED_JOB, 'A', '1')
+        heap.direct(VarOrigin.DEFINED_JOB, 'B', '2')
+        heap.direct(VarOrigin.DEFINED_JOB, 'A', '1')
 
         assertThat(EnvVars.from(heap)).containsExactly('A=1', 'B=2')
     }
@@ -28,8 +28,8 @@ class EnvVarsTest {
     @Test
     void skipsInternalVariables() {
         def heap = VarsHeapImpl.create()
-        heap.direct(VarDefinedPhase.CUSTOM, 'PLAIN', 'v')
-        heap.direct(VarDefinedPhase.CUSTOM, '__LIBCI_SECRET', 's')
+        heap.direct(VarOrigin.CUSTOM, 'PLAIN', 'v')
+        heap.direct(VarOrigin.CUSTOM, '__LIBCI_SECRET', 's')
 
         assertThat(EnvVars.from(heap)).containsExactly('PLAIN=v')
     }
@@ -37,7 +37,7 @@ class EnvVarsTest {
     @Test
     void skipsRuntimeEnvVariables() {
         def heap = VarsHeapImpl.create()
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, 'FROM_HOST', 'host')
+        heap.direct(VarOrigin.RUNTIME_ENV, 'FROM_HOST', 'host')
 
         assertThat(EnvVars.from(heap)).isEmpty()
     }
@@ -45,7 +45,7 @@ class EnvVarsTest {
     @Test
     void unsetsInternalRuntimeVariables() {
         def heap = VarsHeapImpl.create()
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, '__LIBCI_RUNTIME', 'rt')
+        heap.direct(VarOrigin.RUNTIME_ENV, '__LIBCI_RUNTIME', 'rt')
 
         assertThat(EnvVars.from(heap)).containsExactly('__LIBCI_RUNTIME=')
     }

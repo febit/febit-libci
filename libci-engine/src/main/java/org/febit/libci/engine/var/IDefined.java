@@ -36,7 +36,7 @@ import static org.febit.libci.engine.internal.var.VarCodecUtils.TEXT;
 
 public interface IDefined {
 
-    VarDefinedPhase phase();
+    VarOrigin origin();
 
     String name();
 

@@ -89,7 +89,7 @@ public class JobInheritanceResolver {
         if (raw == null) {
             return List.of();
         }
-        raw = DocumentUtils.flat(raw);
+        raw = DocumentUtils.flatten(raw);
         return SpecMapper.toStringList(raw);
     }
 

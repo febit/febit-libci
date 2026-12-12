@@ -30,7 +30,7 @@ import tools.jackson.databind.module.SimpleModule;
 import org.febit.libci.engine.internal.assemble.jackson.HandlerInstantiatorImpl;
 import org.febit.libci.engine.internal.assemble.jackson.PeriodDurationDeserializer;
 import org.febit.libci.engine.internal.load.yaml.YamlUtils;
-import org.febit.libci.engine.model.ISpec;
+import org.febit.libci.engine.model.Spec;
 
 import lombok.experimental.UtilityClass;
 import org.jspecify.annotations.Nullable;
@@ -76,7 +76,7 @@ public class SpecMapper {
                 .stringify(data);
     }
 
-    public static String toYaml(@Nullable ISpec spec) {
+    public static String toYaml(@Nullable Spec spec) {
         if (spec == null) {
             return "null";
         }

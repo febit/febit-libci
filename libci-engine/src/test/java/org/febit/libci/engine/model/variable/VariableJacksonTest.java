@@ -33,7 +33,7 @@ class VariableJacksonTest {
 
         assertThat(SpecMapper.toBean(1.0F, GenericVariable.class))
                 .isNotNull()
-                .returns("1.0", IVariable::value);
+                .returns("1.0", Variable::value);
 
         assertThat(SpecMapper.toBean(Map.of(
                 "value", "abc",
@@ -45,11 +45,11 @@ class VariableJacksonTest {
                 )
         ), GenericVariable.class))
                 .isNotNull()
-                .returns("abc", IVariable::value)
-                .returns(false, IVariable::expand)
-                .returns("desc", IVariable::description)
-                .returns(List.of("opt1", "opt2"), IVariable::options)
-                .returns(null, IVariable::file)
+                .returns("abc", Variable::value)
+                .returns(false, Variable::expand)
+                .returns("desc", Variable::description)
+                .returns(List.of("opt1", "opt2"), Variable::options)
+                .returns(null, Variable::file)
         ;
 
         // `file` is not part of the CI YAML, so it is ignored when parsing.
@@ -58,9 +58,9 @@ class VariableJacksonTest {
                 "file", true
         ), GenericVariable.class))
                 .isNotNull()
-                .returns("abc", IVariable::value)
-                .returns(null, IVariable::file)
-                .returns(VarMeta.NONE, IVariable::meta)
+                .returns("abc", Variable::value)
+                .returns(null, Variable::file)
+                .returns(VarMeta.NONE, Variable::meta)
         ;
     }
 
@@ -68,19 +68,19 @@ class VariableJacksonTest {
     void job() {
         assertThat(SpecMapper.toBean(123, JobVariable.class))
                 .isNotNull()
-                .returns("123", IVariable::value)
-                .returns(true, IVariable::expand)
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns("123", Variable::value)
+                .returns(true, Variable::expand)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
 
         assertThat(SpecMapper.toBean("123", JobVariable.class))
                 .isNotNull()
-                .returns("123", IVariable::value);
+                .returns("123", Variable::value);
 
         assertThat(SpecMapper.toBean(true, JobVariable.class))
                 .isNotNull()
-                .returns("true", IVariable::value);
+                .returns("true", Variable::value);
 
         assertThat(SpecMapper.toBean(Map.of(
                 "value", "abc",
@@ -92,12 +92,12 @@ class VariableJacksonTest {
                 )
         ), JobVariable.class))
                 .isNotNull()
-                .returns("abc", IVariable::value)
-                .returns(false, IVariable::expand)
+                .returns("abc", Variable::value)
+                .returns(false, Variable::expand)
 
                 // NOTICE: NOT support description and options, because they are not defined in JobVariable
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
     }
 
@@ -105,19 +105,19 @@ class VariableJacksonTest {
     void jobRule() {
         assertThat(SpecMapper.toBean(123D, JobRuleVariable.class))
                 .isNotNull()
-                .returns("123.0", IVariable::value)
-                .returns(null, IVariable::expand)
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns("123.0", Variable::value)
+                .returns(null, Variable::expand)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
 
         assertThat(SpecMapper.toBean("123", JobRuleVariable.class))
                 .isNotNull()
-                .returns("123", IVariable::value);
+                .returns("123", Variable::value);
 
         assertThat(SpecMapper.toBean(true, JobRuleVariable.class))
                 .isNotNull()
-                .returns("true", IVariable::value);
+                .returns("true", Variable::value);
 
         assertThat(SpecMapper.toBean(Map.of(
                 "value", "abc",
@@ -129,10 +129,10 @@ class VariableJacksonTest {
                 )
         ), JobRuleVariable.class))
                 .isNotNull()
-                .returns("abc", IVariable::value)
-                .returns(null, IVariable::expand)
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns("abc", Variable::value)
+                .returns(null, Variable::expand)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
     }
 
@@ -140,19 +140,19 @@ class VariableJacksonTest {
     void workflowRule() {
         assertThat(SpecMapper.toBean(123L, WorkflowRuleVariable.class))
                 .isNotNull()
-                .returns("123", IVariable::value)
-                .returns(null, IVariable::expand)
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns("123", Variable::value)
+                .returns(null, Variable::expand)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
 
         assertThat(SpecMapper.toBean("123", WorkflowRuleVariable.class))
                 .isNotNull()
-                .returns("123", IVariable::value);
+                .returns("123", Variable::value);
 
         assertThat(SpecMapper.toBean(true, WorkflowRuleVariable.class))
                 .isNotNull()
-                .returns("true", IVariable::value);
+                .returns("true", Variable::value);
 
         assertThat(SpecMapper.toBean(Map.of(
                 "value", "abc",
@@ -164,10 +164,10 @@ class VariableJacksonTest {
                 )
         ), WorkflowRuleVariable.class))
                 .isNotNull()
-                .returns("abc", IVariable::value)
-                .returns(null, IVariable::expand)
-                .returns(null, IVariable::description)
-                .returns(null, IVariable::options)
+                .returns("abc", Variable::value)
+                .returns(null, Variable::expand)
+                .returns(null, Variable::description)
+                .returns(null, Variable::options)
         ;
     }
 
@@ -195,7 +195,7 @@ class VariableJacksonTest {
         }
     }
 
-    private record FileVariable(String value) implements IVariable {
+    private record FileVariable(String value) implements Variable {
 
         @Override
         public VarMeta meta() {

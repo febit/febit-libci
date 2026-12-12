@@ -19,7 +19,7 @@ import org.tabletest.junit.TableTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class VarDefinedPhaseTest {
+class VarOriginTest {
 
     @TableTest("""
             from          | to            | expected
@@ -31,7 +31,7 @@ class VarDefinedPhaseTest {
             RUNTIME_ENV   | UNDEFINED     | true
             UNDEFINED     | RUNTIME_ENV   | false
             """)
-    void canOverride(VarDefinedPhase from, VarDefinedPhase to, boolean expected) {
+    void canOverride(VarOrigin from, VarOrigin to, boolean expected) {
         assertEquals(expected, from.canOverride(to));
     }
 }

@@ -31,7 +31,7 @@ public record ReferenceSpec(
         @lombok.NonNull List<String> segments,
         @Nullable ResourceId resourceId,
         @lombok.NonNull DocPosition position
-) implements ISpec {
+) implements Spec {
 
     public ReferenceSpec {
         segments = Immutables.of(segments);

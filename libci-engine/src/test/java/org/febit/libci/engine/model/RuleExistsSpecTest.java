@@ -77,7 +77,7 @@ class RuleExistsSpecTest {
     }
 
     @Test
-    void implementsISpec() {
-        assertInstanceOf(ISpec.class, RuleExistsSpec.EMPTY);
+    void implementsSpec() {
+        assertInstanceOf(Spec.class, RuleExistsSpec.EMPTY);
     }
 }

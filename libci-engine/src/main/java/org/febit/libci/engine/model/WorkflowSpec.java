@@ -39,7 +39,7 @@ public record WorkflowSpec(
         @Nullable String name,
         @lombok.NonNull AutoCancel autoCancel,
         @lombok.NonNull List<Rule> rules
-) implements ISpec {
+) implements Spec {
 
     public WorkflowSpec {
         rules = Immutables.of(rules);
@@ -81,7 +81,7 @@ public record WorkflowSpec(
     public record AutoCancel(
             @lombok.NonNull OnNewCommit onNewCommit,
             @lombok.NonNull OnJobFailure onJobFailure
-    ) implements ISpec {
+    ) implements Spec {
 
         public static final AutoCancel DEFAULT = builder().build();
 
@@ -133,7 +133,7 @@ public record WorkflowSpec(
             @lombok.NonNull RuleChangesSpec changes,
             @lombok.NonNull RuleExistsSpec exists,
             @lombok.NonNull VariablesSpec<WorkflowRuleVariable> variables
-    ) implements ISpec, IRule {
+    ) implements Spec, org.febit.libci.engine.model.Rule {
 
         public static final Rule ALWAYS = builder().build();
         public static final Rule NEVER = builder()

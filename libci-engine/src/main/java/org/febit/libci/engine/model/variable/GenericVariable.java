@@ -35,7 +35,7 @@ public record GenericVariable(
 
         @Nullable String description,
         @Nullable List<String> options
-) implements IVariable {
+) implements Variable {
 
     public GenericVariable {
         options = Immutables.ofNullable(options);

@@ -2,7 +2,7 @@ package febit.libci
 
 import org.apache.commons.lang3.StringUtils
 import org.febit.libci.engine.model.plan.PipelinePlan
-import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarOrigin
 import org.febit.libci.engine.var.VarsHeapImpl
 
 import static febit.libci.LibciContext.__LIBCI_CRED_VAR_
@@ -193,7 +193,7 @@ ${script}\
                             }
                             // TODO: security issue: exposing credential values.
                             ctx.vars.predefined.direct(
-                                VarDefinedPhase.CUSTOM,
+                                VarOrigin.CUSTOM,
                                 StringUtils.removeStart(name, __LIBCI_CRED_VAR_),
                                 "${ctx.env[name]}"
                             )

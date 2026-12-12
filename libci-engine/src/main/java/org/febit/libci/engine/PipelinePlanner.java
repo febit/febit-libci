@@ -26,8 +26,8 @@ import org.febit.libci.engine.model.plan.PipelinePlan;
 import org.febit.libci.engine.model.plan.StagePlan;
 import org.febit.libci.engine.predefined.JobPredefined;
 import org.febit.libci.engine.util.SlugUtils;
-import org.febit.libci.engine.var.VarDefinedPhase;
 import org.febit.libci.engine.var.VarExpander;
+import org.febit.libci.engine.var.VarOrigin;
 import org.febit.libci.engine.var.VarsHeap;
 
 import lombok.RequiredArgsConstructor;
@@ -106,7 +106,7 @@ public class PipelinePlanner {
     }
 
     private void processJob(StagePlan stage, JobSpec spec) {
-        var matrixList = JobSpec.Parallel.expand(spec.parallel());
+        var matrixList = JobSpec.Parallel.cross(spec.parallel());
         var matrixIid = matrixList.size() == 1 && matrixList.getFirst().isEmpty()
                 ? 0 : 1;
         var inheritedVars = inheritedVarsForJob(stage, spec);
@@ -123,7 +123,7 @@ public class PipelinePlanner {
             LIBCI_JOB_MATRIX_TOTAL.set(vars, matrixList.size());
 
             CI_JOB_STATUS.set(vars, CiJobStatus.PENDING.value());
-            vars.withPhase(VarDefinedPhase.PERSISTED_JOB)
+            vars.withOrigin(VarOrigin.PERSISTED_JOB)
                     .directMulti(matrix);
             vars.seal();
 
@@ -203,7 +203,7 @@ public class PipelinePlanner {
                     ? job.stageIid()
                     : job.stageIid() - 1;
             var name = dep.job();
-            var matrixList = JobSpec.Parallel.expand(dep.parallel());
+            var matrixList = JobSpec.Parallel.cross(dep.parallel());
             var hasMatrix = matrixList.size() != 1 || !matrixList.getFirst().isEmpty();
             var matched = jobs.stream()
                     .filter(pred -> pred.stageIid() <= maxStageIid)

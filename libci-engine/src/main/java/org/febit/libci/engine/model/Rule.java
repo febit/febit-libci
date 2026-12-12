@@ -13,13 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.febit.libci.engine.internal.rule.ir;
+package org.febit.libci.engine.model;
 
-import org.febit.libci.engine.internal.rule.parser.Token;
+import org.jspecify.annotations.Nullable;
 
-import java.io.Serializable;
+public interface Rule {
 
-public sealed interface IExpr extends Serializable permits IPredicate, IValue {
+    @Nullable
+    String if0();
 
-    Token token();
+    RuleChangesSpec changes();
+
+    RuleExistsSpec exists();
 }

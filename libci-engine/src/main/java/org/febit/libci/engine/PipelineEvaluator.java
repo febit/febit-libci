@@ -22,7 +22,7 @@ import org.febit.libci.engine.model.WorkflowSpec;
 import org.febit.libci.engine.predefined.JobPredefined;
 import org.febit.libci.engine.rule.RuleEvaluator;
 import org.febit.libci.engine.spi.WorkspaceApi;
-import org.febit.libci.engine.var.VarDefinedPhase;
+import org.febit.libci.engine.var.VarOrigin;
 import org.febit.libci.engine.var.VarsHeap;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
@@ -56,7 +56,7 @@ public class PipelineEvaluator {
     ) {
         this.spec = spec;
         this.varsForWorkflowRules = baseVars.snapshot()
-                .set(VarDefinedPhase.DEFINED_DOCUMENT, spec.variables())
+                .set(VarOrigin.DEFINED_DOCUMENT, spec.variables())
                 .seal();
         this.varsForJobRules = varsForWorkflowRules.snapshot();
         this.ruleEvaluator = RuleEvaluator.create(
@@ -75,9 +75,9 @@ public class PipelineEvaluator {
         var workflowRule = selectWorkflowRule();
 
         var pipelineVars = VarsHeapImpl.create();
-        pipelineVars.set(VarDefinedPhase.DEFINED_DOCUMENT, spec.variables());
+        pipelineVars.set(VarOrigin.DEFINED_DOCUMENT, spec.variables());
         CI_PIPELINE_NAME.set(pipelineVars, spec.workflow().name());
-        pipelineVars.withPhase(VarDefinedPhase.DEFINED_WORKFLOW)
+        pipelineVars.withOrigin(VarOrigin.DEFINED_WORKFLOW)
                 .set(workflowRule.variables());
 
         if (!workflowRule.when().isAlways()) {
@@ -85,7 +85,7 @@ public class PipelineEvaluator {
         }
 
         varsForJobRules
-                .set(VarDefinedPhase.DEFINED_WORKFLOW, workflowRule.variables())
+                .set(VarOrigin.DEFINED_WORKFLOW, workflowRule.variables())
                 .seal();
 
         var establishedJobs = spec.jobs().values().stream()
@@ -150,7 +150,7 @@ public class PipelineEvaluator {
         // XXX: Rules are evaluated against the unexpanded job deployment.
         JobPredefined.deployment(vars, job);
         // XXX: Rules are evaluated against unexpanded job variables.
-        vars.setAsDirect(VarDefinedPhase.DEFINED_JOB, job.variables());
+        vars.setAsDirect(VarOrigin.DEFINED_JOB, job.variables());
 
         var ruleVars = vars.expandableView();
         var rule = job.rules().stream()

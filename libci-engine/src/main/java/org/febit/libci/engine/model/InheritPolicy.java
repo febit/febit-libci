@@ -23,7 +23,7 @@ import java.util.List;
 public record InheritPolicy(
         Kind kind,
         List<String> list
-) implements ISpec {
+) implements Spec {
 
     private static final InheritPolicy ALL = new InheritPolicy(Kind.ALL, List.of());
     private static final InheritPolicy NONE = new InheritPolicy(Kind.NONE, List.of());

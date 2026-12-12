@@ -19,7 +19,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.deser.ValueInstantiator;
 
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -31,7 +31,7 @@ public class VariableValueInstantiator extends ValueInstantiator.Base {
     }
 
     @Override
-    public IVariable.IBuilder<?> createUsingDefault(DeserializationContext context) {
+    public Variable.IBuilder<?> createUsingDefault(DeserializationContext context) {
         var type = this._valueType;
         Object builder;
         try {
@@ -41,11 +41,11 @@ public class VariableValueInstantiator extends ValueInstantiator.Base {
             return context.reportBadDefinition(_valueType,
                     "Cannot create variable instance using default constructor: " + root);
         }
-        if (builder instanceof IVariable.IBuilder<?> variableBuilder) {
+        if (builder instanceof Variable.IBuilder<?> variableBuilder) {
             return variableBuilder;
         }
         return context.reportBadDefinition(_valueType,
-                "Expected a variable builder (IVariable.IBuilder), but got: "
+                "Expected a variable builder (Variable.IBuilder), but got: "
                         + type.getName());
     }
 

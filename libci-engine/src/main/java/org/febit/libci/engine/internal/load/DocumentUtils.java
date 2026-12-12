@@ -61,8 +61,8 @@ public class DocumentUtils {
         return source;
     }
 
-    public static <T> T flat(T raw) throws ProvisionalException {
-        T result = flatDeep(raw, new IdentityHashMap<>());
+    public static <T> T flatten(T raw) throws ProvisionalException {
+        T result = flattenDeep(raw, new IdentityHashMap<>());
         Objects.requireNonNull(result);
         return result;
     }
@@ -71,22 +71,22 @@ public class DocumentUtils {
     @SuppressWarnings({
             "unchecked",
     })
-    private static <T> T flatDeep(@Nullable T target, IdentityHashMap<Object, Object> processed)
+    private static <T> T flattenDeep(@Nullable T target, IdentityHashMap<Object, Object> processed)
             throws ProvisionalException {
         if (target == null) {
             return null;
         }
 
-        var flatten = processed.get(target);
-        if (flatten != null) {
-            return (T) flatten;
+        var flat = processed.get(target);
+        if (flat != null) {
+            return (T) flat;
         }
 
         if (target instanceof Map<?, ?> map) {
             processed.put(target, target);
             var entries = (Map<Object, Object>) map;
             for (var entry : entries.entrySet()) {
-                entry.setValue(flatDeep(entry.getValue(), processed));
+                entry.setValue(flattenDeep(entry.getValue(), processed));
             }
             return target;
         }
@@ -102,7 +102,7 @@ public class DocumentUtils {
             processed.put(target, target);
             var items = (List<Object>) list;
             for (int i = 0; i < items.size(); i++) {
-                items.set(i, flatDeep(items.get(i), processed));
+                items.set(i, flattenDeep(items.get(i), processed));
             }
             return target;
         }
@@ -124,7 +124,7 @@ public class DocumentUtils {
                     "depth <= " + FLAT_MAX_DEPTH, String.valueOf(depth), null);
         }
         if (!(target instanceof List<?> list)) {
-            sink.add(flatDeep(target, processed));
+            sink.add(flattenDeep(target, processed));
             return;
         }
         depth++;

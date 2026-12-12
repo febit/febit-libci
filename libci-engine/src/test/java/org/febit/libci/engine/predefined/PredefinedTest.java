@@ -17,7 +17,7 @@ package org.febit.libci.engine.predefined;
 
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.var.VarDefinedPhase;
+import org.febit.libci.engine.var.VarOrigin;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -65,8 +65,8 @@ class PredefinedTest {
         // CI_COMMIT_SHA is PREDEFINED_SCM (999999); a job/workflow-defined value cannot clobber it.
         var heap = VarsHeapImpl.create();
         Predefined.CI_COMMIT_SHA.set(heap, "scm-sha");
-        heap.direct(VarDefinedPhase.DEFINED_JOB, "CI_COMMIT_SHA", "job-sha");
-        heap.direct(VarDefinedPhase.DEFINED_WORKFLOW, "CI_COMMIT_SHA", "wf-sha");
+        heap.direct(VarOrigin.DEFINED_JOB, "CI_COMMIT_SHA", "job-sha");
+        heap.direct(VarOrigin.DEFINED_WORKFLOW, "CI_COMMIT_SHA", "wf-sha");
         assertEquals("scm-sha", Predefined.CI_COMMIT_SHA.get(heap));
     }
 
@@ -75,7 +75,7 @@ class PredefinedTest {
         // KUBE_NAMESPACE is RUNTIME_ENV (500); a system predefined (999999) can override it.
         var heap = VarsHeapImpl.create();
         Predefined.KUBE_NAMESPACE.set(heap, "runtime-ns");
-        heap.direct(VarDefinedPhase.PREDEFINED_SYS, "KUBE_NAMESPACE", "sys-ns");
+        heap.direct(VarOrigin.PREDEFINED_SYS, "KUBE_NAMESPACE", "sys-ns");
         assertEquals("sys-ns", Predefined.KUBE_NAMESPACE.get(heap));
     }
 

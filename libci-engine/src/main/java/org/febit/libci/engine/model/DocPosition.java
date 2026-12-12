@@ -20,7 +20,7 @@ import org.snakeyaml.engine.v2.exceptions.Mark;
 public record DocPosition(
         int line,
         int column
-) implements ISpec {
+) implements Spec {
     public static final DocPosition NONE = new DocPosition(-1, -1);
 
     public static DocPosition of(int line, int column) {

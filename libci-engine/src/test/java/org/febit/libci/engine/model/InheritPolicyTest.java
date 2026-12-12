@@ -190,9 +190,9 @@ class InheritPolicyTest {
     }
 
     @Test
-    void implementsISpec() {
-        assertInstanceOf(ISpec.class, InheritPolicy.all());
-        assertInstanceOf(ISpec.class, InheritPolicy.none());
-        assertInstanceOf(ISpec.class, InheritPolicy.only(List.of("variables")));
+    void implementsSpec() {
+        assertInstanceOf(Spec.class, InheritPolicy.all());
+        assertInstanceOf(Spec.class, InheritPolicy.none());
+        assertInstanceOf(Spec.class, InheritPolicy.only(List.of("variables")));
     }
 }

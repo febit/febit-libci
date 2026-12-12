@@ -15,13 +15,13 @@
  */
 package org.febit.libci.engine.model;
 
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 
 import java.util.LinkedHashMap;
 
-public class VariablesSpec<V extends IVariable> extends LinkedHashMap<String, V> {
+public class VariablesSpec<V extends Variable> extends LinkedHashMap<String, V> {
 
-    public static <V extends IVariable> VariablesSpec<V> create() {
+    public static <V extends Variable> VariablesSpec<V> create() {
         return new VariablesSpec<>();
     }
 }

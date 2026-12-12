@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 public record JobVariable(
         @lombok.NonNull String value,
         @lombok.NonNull Boolean expand
-) implements IVariable {
+) implements Variable {
 
     public static JobVariable of(@Nullable Object value) {
         return builder()

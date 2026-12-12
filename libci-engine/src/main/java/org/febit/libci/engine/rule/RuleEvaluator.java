@@ -18,8 +18,8 @@ package org.febit.libci.engine.rule;
 import org.febit.libci.engine.internal.rule.ContextImpl;
 import org.febit.libci.engine.internal.rule.MutableRuleEvaluationException;
 import org.febit.libci.engine.internal.rule.PredicateCompiler;
-import org.febit.libci.engine.internal.rule.ir.IPredicate;
-import org.febit.libci.engine.model.IRule;
+import org.febit.libci.engine.internal.rule.ir.Predicate;
+import org.febit.libci.engine.model.Rule;
 import org.febit.libci.engine.spi.WorkspaceApi;
 import org.febit.libci.engine.var.VarSupplier;
 
@@ -31,11 +31,11 @@ import java.util.Map;
 @RequiredArgsConstructor(staticName = "create")
 public class RuleEvaluator {
 
-    private final Map<String, IPredicate> compiled = new HashMap<>();
+    private final Map<String, Predicate> compiled = new HashMap<>();
 
     private final WorkspaceApi workspaceApi;
 
-    public boolean matches(IRule rule, VarSupplier vars) {
+    public boolean matches(Rule rule, VarSupplier vars) {
         var if0 = rule.if0();
         if (if0 != null && !eval(if0, vars)) {
             return false;

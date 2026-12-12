@@ -30,7 +30,7 @@ import org.febit.libci.engine.model.Stages;
 import org.febit.libci.engine.model.VariablesSpec;
 import org.febit.libci.engine.model.WorkflowSpec;
 import org.febit.libci.engine.model.variable.GenericVariable;
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.Computed;
 import org.febit.libci.engine.util.SpecMapper;
 
@@ -103,7 +103,7 @@ public class PipelineAssembler {
         if (!(raw instanceof Map)) {
             throw ProvisionalException.expectedMap("'variables' section", raw);
         }
-        VariablesSpec<IVariable> vars = SpecMapper.toBean(raw, TYPE_GENERIC_VARS);
+        VariablesSpec<Variable> vars = SpecMapper.toBean(raw, TYPE_GENERIC_VARS);
         builder.variables(vars);
     }
 

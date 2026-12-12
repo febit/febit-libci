@@ -41,7 +41,7 @@ class ExpandPhaseTest {
             NONE    | RUN     | false
             """)
     void target(ExpandPhase self, ExpandPhase target, boolean expected) {
-        assertEquals(expected, self.isTarget(target));
+        assertEquals(expected, self.covers(target));
     }
 
     @Test

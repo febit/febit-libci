@@ -18,7 +18,7 @@ package org.febit.libci.engine.model.header;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.model.ISpec;
+import org.febit.libci.engine.model.Spec;
 import org.febit.libci.engine.model.header.HeaderSpec.Input;
 import org.febit.libci.engine.model.header.HeaderSpec.InputType;
 
@@ -70,8 +70,8 @@ class HeaderSpecTest {
         }
 
         @Test
-        void implementsISpec() {
-            assertInstanceOf(ISpec.class, HeaderSpec.builder().build());
+        void implementsSpec() {
+            assertInstanceOf(Spec.class, HeaderSpec.builder().build());
         }
     }
 
@@ -100,8 +100,8 @@ class HeaderSpecTest {
         }
 
         @Test
-        void implementsISpec() {
-            assertInstanceOf(ISpec.class, HeaderSpec.Spec.builder().build());
+        void implementsSpec() {
+            assertInstanceOf(Spec.class, HeaderSpec.Spec.builder().build());
         }
     }
 
@@ -164,8 +164,8 @@ class HeaderSpecTest {
         }
 
         @Test
-        void implementsISpec() {
-            assertInstanceOf(ISpec.class, base);
+        void implementsSpec() {
+            assertInstanceOf(Spec.class, base);
         }
     }
 

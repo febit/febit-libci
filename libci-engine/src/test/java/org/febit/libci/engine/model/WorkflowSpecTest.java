@@ -111,9 +111,9 @@ class WorkflowSpecTest {
         }
 
         @Test
-        void implementsISpec() {
+        void implementsSpec() {
             var ac = WorkflowSpec.AutoCancel.builder().build();
-            assertInstanceOf(ISpec.class, ac);
+            assertInstanceOf(Spec.class, ac);
         }
     }
 
@@ -162,10 +162,10 @@ class WorkflowSpecTest {
         }
 
         @Test
-        void implementsISpecAndIRule() {
+        void implementsSpecAndRule() {
             var rule = WorkflowSpec.Rule.builder().build();
-            assertInstanceOf(ISpec.class, rule);
-            assertInstanceOf(IRule.class, rule);
+            assertInstanceOf(Spec.class, rule);
+            assertInstanceOf(Rule.class, rule);
         }
     }
 
@@ -192,9 +192,9 @@ class WorkflowSpecTest {
         }
 
         @Test
-        void implementsISpec() {
+        void implementsSpec() {
             var spec = WorkflowSpec.builder().build();
-            assertInstanceOf(ISpec.class, spec);
+            assertInstanceOf(Spec.class, spec);
         }
 
         @Test

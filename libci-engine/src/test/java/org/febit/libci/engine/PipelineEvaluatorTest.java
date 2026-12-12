@@ -28,10 +28,10 @@ import org.febit.libci.engine.model.RuleExistsSpec;
 import org.febit.libci.engine.model.VariablesSpec;
 import org.febit.libci.engine.model.WorkflowSpec;
 import org.febit.libci.engine.model.variable.GenericVariable;
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.spi.WorkspaceApi;
-import org.febit.libci.engine.var.VarDefinedPhase;
 import org.febit.libci.engine.var.VarMeta;
+import org.febit.libci.engine.var.VarOrigin;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
 import java.util.List;
@@ -261,7 +261,7 @@ class PipelineEvaluatorTest {
 
         @Test
         void internalVariableIsNotAvailableToJobRules() {
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("__LIBCI_DEPLOY_KUBE_CONF_FILE",
                     GenericVariable.builder().value("kube").build());
 
@@ -276,15 +276,15 @@ class PipelineEvaluatorTest {
             assertTrue(evaluate(newSpec(vars, job)).jobs().isEmpty());
         }
 
-        private VariablesSpec<IVariable> vars(String value, boolean file) {
-            var vars = VariablesSpec.<IVariable>create();
+        private VariablesSpec<Variable> vars(String value, boolean file) {
+            var vars = VariablesSpec.<Variable>create();
             vars.put("CERT", file
                     ? new FileVariable(value)
                     : GenericVariable.builder().value(value).build());
             return vars;
         }
 
-        private PipelineSpec certWorkflowSpec(VariablesSpec<IVariable> vars) {
+        private PipelineSpec certWorkflowSpec(VariablesSpec<Variable> vars) {
             return new PipelineSpec(
                     vars,
                     WorkflowSpec.builder()
@@ -308,7 +308,7 @@ class PipelineEvaluatorTest {
         }
     }
 
-    private record FileVariable(String value) implements IVariable {
+    private record FileVariable(String value) implements Variable {
 
         @Override
         public VarMeta meta() {
@@ -342,7 +342,7 @@ class PipelineEvaluatorTest {
 
     private static PipelineRun evaluate(PipelineSpec spec, Map<String, String> predefined) {
         var baseVars = VarsHeapImpl.create();
-        var view = baseVars.withPhase(VarDefinedPhase.PREDEFINED_SYS);
+        var view = baseVars.withOrigin(VarOrigin.PREDEFINED_SYS);
         predefined.forEach(view::direct);
         return PipelineEvaluator.builder()
                 .spec(spec)
@@ -354,7 +354,7 @@ class PipelineEvaluatorTest {
         return newSpec(VariablesSpec.create(), jobs);
     }
 
-    private static PipelineSpec newSpec(VariablesSpec<IVariable> vars, JobSpec... jobs) {
+    private static PipelineSpec newSpec(VariablesSpec<Variable> vars, JobSpec... jobs) {
         var jobMapping = new TreeMap<String, JobSpec>();
         for (var job : jobs) {
             jobMapping.put(job.name(), job);

@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum VarDefinedPhase {
+public enum VarOrigin {
 
     LIBCI_CONST(999_999, "Constants"),
 
@@ -45,12 +45,12 @@ public enum VarDefinedPhase {
     ;
 
     /**
-     * A phase with higher precedence overrides one with lower precedence.
+     * A origin with higher precedence overrides one with lower precedence.
      */
     private final int precedence;
     private final String title;
 
-    public boolean canOverride(VarDefinedPhase other) {
+    public boolean canOverride(VarOrigin other) {
         return precedence >= other.precedence;
     }
 }

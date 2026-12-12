@@ -92,7 +92,7 @@ public record ArtifactsSpec(
 
         @Expandable(phase = ExpandPhase.RUN)
         @Nullable String exposeAs
-) implements ISpec {
+) implements Spec {
 
     public ArtifactsSpec {
         paths = Immutables.of(paths);
@@ -104,33 +104,6 @@ public record ArtifactsSpec(
                 (Serializable) k.normalizer().apply(v)
         );
         reports = Collections.unmodifiableMap(copy);
-    }
-
-    @UtilityClass
-    public static class Defaults {
-        public static final String NAME = "artifacts";
-        public static final Boolean IS_PUBLIC = true;
-        public static final Boolean UNTRACKED = false;
-        public static final When WHEN = When.ON_SUCCESS;
-        public static final Access ACCESS = Access.ALL;
-        public static final List<String> PATHS = List.of();
-        public static final List<String> EXCLUDE = List.of();
-        public static final Map<ReportKind, Serializable> REPORTS = Map.of();
-    }
-
-    public static class Builder {
-
-        @JsonCreator
-        public Builder() {
-            name(Defaults.NAME);
-            isPublic(Defaults.IS_PUBLIC);
-            untracked(Defaults.UNTRACKED);
-            when(Defaults.WHEN);
-            access(Defaults.ACCESS);
-            paths(Defaults.PATHS);
-            exclude(Defaults.EXCLUDE);
-            reports(Defaults.REPORTS);
-        }
     }
 
     @Getter
@@ -255,7 +228,34 @@ public record ArtifactsSpec(
         private final Function<@Nullable Object, ? extends @Nullable Serializable> normalizer;
     }
 
-    public interface IReport extends ISpec {
+    public interface Report extends Spec {
+    }
+
+    @UtilityClass
+    public static class Defaults {
+        public static final String NAME = "artifacts";
+        public static final Boolean IS_PUBLIC = true;
+        public static final Boolean UNTRACKED = false;
+        public static final When WHEN = When.ON_SUCCESS;
+        public static final Access ACCESS = Access.ALL;
+        public static final List<String> PATHS = List.of();
+        public static final List<String> EXCLUDE = List.of();
+        public static final Map<ReportKind, Serializable> REPORTS = Map.of();
+    }
+
+    public static class Builder {
+
+        @JsonCreator
+        public Builder() {
+            name(Defaults.NAME);
+            isPublic(Defaults.IS_PUBLIC);
+            untracked(Defaults.UNTRACKED);
+            when(Defaults.WHEN);
+            access(Defaults.ACCESS);
+            paths(Defaults.PATHS);
+            exclude(Defaults.EXCLUDE);
+            reports(Defaults.REPORTS);
+        }
     }
 
     @UtilityClass
@@ -267,7 +267,7 @@ public record ArtifactsSpec(
         }
 
         @SuppressWarnings("SameParameterValue")
-        static <R extends @Nullable IReport> Function<@Nullable Object, R> mapper(Class<R> type) {
+        static <R extends Report> Function<@Nullable Object, @Nullable R> mapper(Class<R> type) {
             return obj -> obj == null ? null
                     : SpecMapper.toBean(obj, type);
         }
@@ -302,7 +302,7 @@ public record ArtifactsSpec(
             Format coverageFormat,
             @Expandable(phase = ExpandPhase.RUN)
             String path
-    ) implements IReport {
+    ) implements Report {
 
         @Getter
         @RequiredArgsConstructor

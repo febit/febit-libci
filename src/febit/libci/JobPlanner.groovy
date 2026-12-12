@@ -8,7 +8,7 @@ import org.febit.libci.engine.predefined.JobPredefined
 import org.febit.libci.engine.predefined.Predefined
 import org.febit.libci.engine.util.PathSpecUtils
 import org.febit.libci.engine.util.SlugUtils
-import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarOrigin
 import org.febit.libci.engine.var.VarsHeap
 import org.febit.libci.jenkins.runtime.JobExecution
 import org.febit.libci.jenkins.runtime.JobRuntimePredefined
@@ -109,7 +109,7 @@ class JobPlanner {
 
         // Job defined variables should be collected after all predefined variables,
         //     and before deployment vars
-        target.set(VarDefinedPhase.DEFINED_JOB, spec.variables())
+        target.set(VarOrigin.DEFINED_JOB, spec.variables())
 
         // Deployment vars should be collected after all other vars,
         //   to make sure all variables are available for deployment predefined.
@@ -277,7 +277,7 @@ ${script}\
             )]) {
                 String location = ctx.env[LibciContext.__LIBCI_DEPLOY_KUBE_CONF_FILE]
                 Predefined.CI_KUBERNETES_ACTIVE.set(vars, 'true')
-                vars.withPhase(VarDefinedPhase.LIBCI_CONST)
+                vars.withOrigin(VarOrigin.LIBCI_CONST)
                     .direct(LibciContext.LIBCI_KUBE_CONF_TMPL_FILE, location)
                 return action.call()
             }
@@ -379,7 +379,7 @@ ${script}\
             ctx.runtime.error "Kubernetes deployment detected but no credential ID resolved" +
                 " for environment '${env}' and namespace '${kubeNamespace}'"
         }
-        vars.withPhase(VarDefinedPhase.LIBCI_CONST)
+        vars.withOrigin(VarOrigin.LIBCI_CONST)
             .direct(LibciContext.__LIBCI_DEPLOY_KUBE_CONF_FILE_CRED, kubeCredId)
     }
 

@@ -67,7 +67,7 @@ public class Document implements Serializable {
         try {
             var copy = DocumentUtils.copy(this.raw);
             ReferenceResolver.resolve(copy);
-            DocumentUtils.flat(copy);
+            DocumentUtils.flatten(copy);
             JobInheritanceResolver.resolve(copy);
             return copy;
         } catch (ProvisionalException ex) {
@@ -88,7 +88,7 @@ public class Document implements Serializable {
         if (includes == null) {
             return List.of();
         }
-        var flatten = DocumentUtils.flat(DocumentUtils.copy(includes));
+        var flatten = DocumentUtils.flatten(DocumentUtils.copy(includes));
         return SpecMapper.toBeanList(flatten, IncludeSpec.class);
     }
 

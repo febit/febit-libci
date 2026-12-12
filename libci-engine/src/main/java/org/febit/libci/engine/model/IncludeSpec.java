@@ -94,7 +94,7 @@ public record IncludeSpec(
         List<Rule> rules,
         @Singular(ignoreNullCollections = true)
         Map<String, Object> inputs
-) implements ISpec {
+) implements Spec {
 
     public IncludeSpec {
         file = Immutables.ofNullable(file);
@@ -227,7 +227,7 @@ public record IncludeSpec(
             String if0,
             RuleChangesSpec changes,
             RuleExistsSpec exists
-    ) implements ISpec, IRule {
+    ) implements Spec, org.febit.libci.engine.model.Rule {
 
         public static class Builder {
 

@@ -24,10 +24,10 @@ import java.util.function.BooleanSupplier;
 
 public record BiPredicateChain(
         Token token,
-        IPredicate left,
-        IPredicate right,
+        Predicate left,
+        Predicate right,
         Operator operator
-) implements IPredicate {
+) implements Predicate {
 
     @Override
     public boolean eval(Context context) {

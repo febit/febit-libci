@@ -114,9 +114,9 @@ class VarExpanderTest {
     @Test
     void heapExpandableViewSkipsFileAndInternalVariables() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "PLAIN", "plain");
-        heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "CERT", "cert", VarMeta.FILE);
-        heap.direct(VarDefinedPhase.CUSTOM, "__LIBCI_HIDDEN", "hidden");
+        heap.direct(VarOrigin.DEFINED_DOCUMENT, "PLAIN", "plain");
+        heap.direct(VarOrigin.DEFINED_DOCUMENT, "CERT", "cert", VarMeta.FILE);
+        heap.direct(VarOrigin.CUSTOM, "__LIBCI_HIDDEN", "hidden");
 
         var actual = VarExpander.of(heap.expandableView(), ExpandPhase.RUN)
                 .expand(List.of("$PLAIN", "x$CERT", "$__LIBCI_HIDDEN"));

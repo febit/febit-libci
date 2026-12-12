@@ -25,7 +25,7 @@ import org.febit.libci.engine.model.PipelineSpec;
 import org.febit.libci.engine.model.VariablesSpec;
 import org.febit.libci.engine.model.WorkflowSpec;
 import org.febit.libci.engine.model.variable.GenericVariable;
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.predefined.JobPredefined;
 import org.febit.libci.engine.predefined.LibciPredefined;
 import org.febit.libci.engine.var.VarMeta;
@@ -365,7 +365,7 @@ class JobExecutionTest {
 
     @Test
     void fileVariableIsNotExpandedInRunPhase() {
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("CERT", new FileVariable("file-content"));
         vars.put("PLAIN", GenericVariable.builder().value("plain").build());
         var job = jobWithTags("cert-job", List.of("$CERT", "$PLAIN"));
@@ -378,7 +378,7 @@ class JobExecutionTest {
 
     @Test
     void plainVariableIsExpandedInRunPhase() {
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("CERT", GenericVariable.builder().value("cert-content").build());
         var job = jobWithTags("cert-job", List.of("$CERT"));
 
@@ -388,7 +388,7 @@ class JobExecutionTest {
         assertEquals(List.of("cert-content"), exec.expandedSpec().tags());
     }
 
-    private record FileVariable(String value) implements IVariable {
+    private record FileVariable(String value) implements Variable {
 
         @Override
         public VarMeta meta() {
@@ -438,11 +438,11 @@ class JobExecutionTest {
         return newSpec(VariablesSpec.create(), stages, jobs);
     }
 
-    private static PipelineSpec newSpec(VariablesSpec<IVariable> vars, JobSpec... jobs) {
+    private static PipelineSpec newSpec(VariablesSpec<Variable> vars, JobSpec... jobs) {
         return newSpec(vars, List.of(jobs[0].stage()), jobs);
     }
 
-    private static PipelineSpec newSpec(VariablesSpec<IVariable> vars, List<String> stages, JobSpec... jobs) {
+    private static PipelineSpec newSpec(VariablesSpec<Variable> vars, List<String> stages, JobSpec... jobs) {
         var jobMapping = new TreeMap<String, JobSpec>();
         for (var job : jobs) {
             jobMapping.put(job.name(), job);

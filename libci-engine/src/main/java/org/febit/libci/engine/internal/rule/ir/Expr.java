@@ -13,9 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.febit.libci.engine.model;
+package org.febit.libci.engine.internal.rule.ir;
+
+import org.febit.libci.engine.internal.rule.parser.Token;
 
 import java.io.Serializable;
 
-public interface ISpec extends Serializable {
+public sealed interface Expr extends Serializable permits Predicate, Value {
+
+    Token token();
 }

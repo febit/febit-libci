@@ -5,7 +5,7 @@ import org.apache.commons.lang3.StringUtils
 import org.febit.libci.engine.dotenv.DotenvEntry
 import org.febit.libci.engine.predefined.LibciPredefined
 import org.febit.libci.engine.predefined.Predefined
-import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarOrigin
 import org.febit.libci.engine.var.VarSupplier
 import org.febit.libci.engine.var.VarsHeap
 import org.febit.libci.engine.var.VarsHeapImpl
@@ -78,7 +78,7 @@ class LibciContext {
     }
 
     synchronized void collectEnvVars(VarsHeap vars) {
-        vars.withPhase(VarDefinedPhase.RUNTIME_ENV)
+        vars.withOrigin(VarOrigin.RUNTIME_ENV)
             .directMulti((script['env'] as EnvironmentAction).getEnvironment())
     }
 

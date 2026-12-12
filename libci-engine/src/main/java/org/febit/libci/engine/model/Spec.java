@@ -13,14 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.febit.libci.engine.internal.rule.ir;
+package org.febit.libci.engine.model;
 
-import org.febit.libci.engine.internal.rule.Context;
+import java.io.Serializable;
 
-import org.jspecify.annotations.Nullable;
-
-public sealed interface IValue extends IExpr permits DirectValue, VarValue {
-
-    @Nullable
-    Object eval(Context context);
+public interface Spec extends Serializable {
 }

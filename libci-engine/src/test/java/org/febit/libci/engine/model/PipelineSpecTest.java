@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.load.yaml.YamlUtils;
-import org.febit.libci.engine.model.variable.IVariable;
 import org.febit.libci.engine.model.variable.JobVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.SpecMapper;
 
 import java.util.List;
@@ -50,7 +50,7 @@ class PipelineSpecTest {
 
     @Test
     void builder() throws ProvisionalException {
-        var variables = VariablesSpec.<IVariable>create();
+        var variables = VariablesSpec.<Variable>create();
         var workflow = WorkflowSpec.builder().build();
         var raw = YamlUtils.loader().source(jobYaml("build")).load();
         var job = SpecMapper.toBean(raw, JobSpec.class);
@@ -70,7 +70,7 @@ class PipelineSpecTest {
     @Test
     void stagesImmutability() {
         var spec = PipelineSpec.builder()
-                .variables(VariablesSpec.<IVariable>create())
+                .variables(VariablesSpec.<Variable>create())
                 .workflow(WorkflowSpec.builder().build())
                 .stages(List.of("build"))
                 .build();
@@ -83,7 +83,7 @@ class PipelineSpecTest {
         var raw = YamlUtils.loader().source(jobYaml("build")).load();
         var job = SpecMapper.toBean(raw, JobSpec.class);
         var spec = PipelineSpec.builder()
-                .variables(VariablesSpec.<IVariable>create())
+                .variables(VariablesSpec.<Variable>create())
                 .workflow(WorkflowSpec.builder().build())
                 .stages(List.of("build"))
                 .job("build", job)
@@ -95,7 +95,7 @@ class PipelineSpecTest {
     @Test
     void emptyJobs() {
         var spec = PipelineSpec.builder()
-                .variables(VariablesSpec.<IVariable>create())
+                .variables(VariablesSpec.<Variable>create())
                 .workflow(WorkflowSpec.builder().build())
                 .stages(List.of())
                 .build();
@@ -104,7 +104,7 @@ class PipelineSpecTest {
 
     @Test
     void varsAndWorkflow() {
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("KEY", JobVariable.of("val"));
         var wf = WorkflowSpec.builder()
                 .rules(List.of())
@@ -135,7 +135,7 @@ class PipelineSpecTest {
 
         @Test
         void nullWorkflowThrows() {
-            var variables = VariablesSpec.<IVariable>create();
+            var variables = VariablesSpec.<Variable>create();
             assertThrows(NullPointerException.class, () ->
                     PipelineSpec.builder()
                             .variables(variables)
@@ -146,7 +146,7 @@ class PipelineSpecTest {
 
         @Test
         void nullStagesThrows() {
-            var variables = VariablesSpec.<IVariable>create();
+            var variables = VariablesSpec.<Variable>create();
             var workflow = WorkflowSpec.builder().build();
             assertThrows(NullPointerException.class, () ->
                     PipelineSpec.builder()

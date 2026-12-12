@@ -21,6 +21,10 @@ import org.junit.jupiter.api.Test;
 import org.febit.libci.engine.internal.var.VarCodecUtils;
 import org.febit.libci.engine.util.SlugUtils;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
+
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -37,24 +41,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class IDefinedTest {
 
     /**
-     * Two variables with distinct phases so we can exercise {@code IDefined.phase()}
+     * Two variables with distinct phases so we can exercise {@code IDefined.origin()}
      * against the heap's override rules. {@code KUBE_NAMESPACE} is declared at a
-     * high-precedence system phase, {@code BRANCH} at a lower job-defined phase.
+     * high-precedence system origin, {@code BRANCH} at a lower job-defined origin.
      */
+    @Accessors(fluent = true)
+    @RequiredArgsConstructor
     enum TestVar implements IDefined {
-        KUBE_NAMESPACE(VarDefinedPhase.PREDEFINED_SYS),
-        BRANCH(VarDefinedPhase.DEFINED_JOB);
+        KUBE_NAMESPACE(VarOrigin.PREDEFINED_SYS),
+        BRANCH(VarOrigin.DEFINED_JOB);
 
-        private final VarDefinedPhase phase;
-
-        TestVar(VarDefinedPhase phase) {
-            this.phase = phase;
-        }
-
-        @Override
-        public VarDefinedPhase phase() {
-            return phase;
-        }
+        @Getter
+        private final VarOrigin origin;
     }
 
     @Nested
@@ -208,8 +206,8 @@ class IDefinedTest {
             var heap = VarsHeapImpl.create();
             TestVar.KUBE_NAMESPACE.set(heap, "sys-value");
             // A job-defined / runtime-env value cannot override a system predefined var.
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KUBE_NAMESPACE", "job-value");
-            heap.direct(VarDefinedPhase.RUNTIME_ENV, "KUBE_NAMESPACE", "env-value");
+            heap.direct(VarOrigin.DEFINED_JOB, "KUBE_NAMESPACE", "job-value");
+            heap.direct(VarOrigin.RUNTIME_ENV, "KUBE_NAMESPACE", "env-value");
             assertEquals("sys-value", TestVar.KUBE_NAMESPACE.get(heap));
         }
 
@@ -217,10 +215,10 @@ class IDefinedTest {
         void equalOrHigherPhaseCanOverride() {
             var heap = VarsHeapImpl.create();
             TestVar.KUBE_NAMESPACE.set(heap, "sys-value");
-            // Another predefined phase (equal precedence) overrides (last write wins).
-            heap.direct(VarDefinedPhase.PREDEFINED_SCM, "KUBE_NAMESPACE", "scm-value");
+            // Another predefined origin (equal precedence) overrides (last write wins).
+            heap.direct(VarOrigin.PREDEFINED_SCM, "KUBE_NAMESPACE", "scm-value");
             assertEquals("scm-value", TestVar.KUBE_NAMESPACE.get(heap));
-            // The predefined constant itself (same phase) overrides again.
+            // The predefined constant itself (same origin) overrides again.
             TestVar.KUBE_NAMESPACE.set(heap, "sys-value-2");
             assertEquals("sys-value-2", TestVar.KUBE_NAMESPACE.get(heap));
         }

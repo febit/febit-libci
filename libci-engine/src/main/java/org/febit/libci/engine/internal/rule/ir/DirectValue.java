@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 
 public record DirectValue(
         Token token
-) implements IValue {
+) implements Value {
 
     @Nullable
     @Override

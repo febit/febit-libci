@@ -33,8 +33,8 @@ public enum ExpandPhase {
 
     private final String description;
 
-    public boolean isTarget(ExpandPhase anno) {
-        return this == anno
-                || anno == ExpandPhase.NESTED;
+    public boolean covers(ExpandPhase phase) {
+        return this == phase
+                || phase == ExpandPhase.NESTED;
     }
 }

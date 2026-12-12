@@ -22,8 +22,8 @@ import org.febit.libci.engine.dotenv.DotenvEntry;
 import org.febit.libci.engine.internal.var.VarPatterns;
 import org.febit.libci.engine.model.VariablesSpec;
 import org.febit.libci.engine.model.variable.GenericVariable;
-import org.febit.libci.engine.model.variable.IVariable;
 import org.febit.libci.engine.model.variable.JobVariable;
+import org.febit.libci.engine.model.variable.Variable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -49,7 +49,7 @@ class VarsHeapImplTest {
     @Test
     void setAndGet() {
         var heap = VarsHeapImpl.create();
-        heap.set(VarDefinedPhase.CUSTOM, "KEY", null, "value");
+        heap.set(VarOrigin.CUSTOM, "KEY", null, "value");
         assertEquals("value", heap.get("KEY"));
         assertEquals(1, heap.size());
     }
@@ -63,15 +63,15 @@ class VarsHeapImplTest {
     @Test
     void direct() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
         assertEquals("val_a", heap.get("A"));
     }
 
     @Test
     void directNull() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
-        heap.direct(VarDefinedPhase.CUSTOM, "A", null);
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "A", null);
         assertNull(heap.get("A"));
         assertEquals(0, heap.size());
     }
@@ -79,16 +79,16 @@ class VarsHeapImplTest {
     @Test
     void pattern() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, "A", "hello");
-        heap.pattern(VarDefinedPhase.CUSTOM, "B", "$A");
+        heap.direct(VarOrigin.RUNTIME_ENV, "A", "hello");
+        heap.pattern(VarOrigin.CUSTOM, "B", "$A");
         assertEquals("hello", heap.get("B"));
     }
 
     @Test
     void override() {
         var heap = VarsHeapImpl.create();
-        var lowPhase = VarDefinedPhase.RUNTIME_ENV;
-        var highPhase = VarDefinedPhase.DEFINED_DOCUMENT;
+        var lowPhase = VarOrigin.RUNTIME_ENV;
+        var highPhase = VarOrigin.DEFINED_DOCUMENT;
 
         heap.direct(lowPhase, "KEY", "low");
         assertEquals("low", heap.get("KEY"));
@@ -100,10 +100,10 @@ class VarsHeapImplTest {
     @Test
     void overrideDenied() {
         var heap = VarsHeapImpl.create();
-        var highPhase = VarDefinedPhase.DEFINED_DOCUMENT;
+        var highPhase = VarOrigin.DEFINED_DOCUMENT;
 
         heap.direct(highPhase, "KEY", "high");
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, "KEY", "low");
+        heap.direct(VarOrigin.RUNTIME_ENV, "KEY", "low");
         // Lower precedence cannot override higher
         assertEquals("high", heap.get("KEY"));
     }
@@ -111,7 +111,7 @@ class VarsHeapImplTest {
     @Test
     void seal() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val");
+        heap.direct(VarOrigin.CUSTOM, "A", "val");
         assertFalse(heap.sealed());
 
         var result = heap.seal();
@@ -124,16 +124,16 @@ class VarsHeapImplTest {
         var heap = VarsHeapImpl.create();
         heap.seal();
         assertThrows(IllegalStateException.class,
-                () -> heap.direct(VarDefinedPhase.CUSTOM, "A", "val"));
+                () -> heap.direct(VarOrigin.CUSTOM, "A", "val"));
         assertThrows(IllegalStateException.class,
-                () -> heap.set(VarDefinedPhase.CUSTOM, "B", "p", "e"));
+                () -> heap.set(VarOrigin.CUSTOM, "B", "p", "e"));
     }
 
     @Test
     void snapshot() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val");
-        heap.direct(VarDefinedPhase.CUSTOM, "B", "val2");
+        heap.direct(VarOrigin.CUSTOM, "A", "val");
+        heap.direct(VarOrigin.CUSTOM, "B", "val2");
 
         var snapshot = heap.snapshot();
         assertNotSame(heap, snapshot);
@@ -143,7 +143,7 @@ class VarsHeapImplTest {
         assertFalse(snapshot.sealed());
 
         // Snapshot is independent
-        heap.direct(VarDefinedPhase.CUSTOM, "C", "val3");
+        heap.direct(VarOrigin.CUSTOM, "C", "val3");
         assertEquals(3, heap.size());
         assertEquals(2, snapshot.size());
     }
@@ -151,8 +151,8 @@ class VarsHeapImplTest {
     @Test
     void imports() {
         var from = VarsHeapImpl.create();
-        from.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
-        from.pattern(VarDefinedPhase.CUSTOM, "B", "copied");
+        from.direct(VarOrigin.CUSTOM, "A", "val_a");
+        from.pattern(VarOrigin.CUSTOM, "B", "copied");
 
         var to = VarsHeapImpl.create();
         to.imports(from);
@@ -164,8 +164,8 @@ class VarsHeapImplTest {
     @Test
     void importsWithFilter() {
         var from = VarsHeapImpl.create();
-        from.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
-        from.direct(VarDefinedPhase.CUSTOM, "B", "val_b");
+        from.direct(VarOrigin.CUSTOM, "A", "val_a");
+        from.direct(VarOrigin.CUSTOM, "B", "val_b");
 
         var to = VarsHeapImpl.create();
         to.imports(from, e -> "A".equals(e.name()));
@@ -177,7 +177,7 @@ class VarsHeapImplTest {
     @Test
     void importsEntryDirect() {
         var entry = VarsHeap.Entry.builder()
-                .phase(VarDefinedPhase.CUSTOM)
+                .origin(VarOrigin.CUSTOM)
                 .name("MY_VAR")
                 .expanded("hello")
                 .build();
@@ -190,10 +190,10 @@ class VarsHeapImplTest {
     @Test
     void importsEntryPattern() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, "SALUTE", "Hello");
+        heap.direct(VarOrigin.RUNTIME_ENV, "SALUTE", "Hello");
 
         var entry = VarsHeap.Entry.builder()
-                .phase(VarDefinedPhase.CUSTOM)
+                .origin(VarOrigin.CUSTOM)
                 .name("GREET")
                 .pattern("$SALUTE")
                 .build();
@@ -218,8 +218,8 @@ class VarsHeapImplTest {
     @Test
     void exportExpanded() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
-        heap.direct(VarDefinedPhase.CUSTOM, "B", "val_b");
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "B", "val_b");
 
         var exported = heap.exportExpanded();
         assertEquals(Map.of("A", "val_a", "B", "val_b"), exported);
@@ -228,7 +228,7 @@ class VarsHeapImplTest {
     @Test
     void exportExpandedToTarget() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
         var target = new HashMap<String, String>();
         target.put("PREVIOUS", "old");
         heap.exportExpanded(target);
@@ -238,7 +238,7 @@ class VarsHeapImplTest {
     @Test
     void jsonify() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
         var json = heap.jsonify(false);
         assertEquals("{\"A\":\"val_a\"}", json);
     }
@@ -246,7 +246,7 @@ class VarsHeapImplTest {
     @Test
     void jsonifyPretty() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.CUSTOM, "A", "val_a");
+        heap.direct(VarOrigin.CUSTOM, "A", "val_a");
         var json = heap.jsonify(true);
         assertTrue(json.contains("\"A\""));
         assertTrue(json.contains("val_a"));
@@ -256,10 +256,10 @@ class VarsHeapImplTest {
     @Test
     void setVariablesSpec() {
         var heap = VarsHeapImpl.create();
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("A", GenericVariable.builder().value("val_a").expand(true).build());
         vars.put("B", GenericVariable.builder().value("val_b").expand(false).build());
-        heap.set(VarDefinedPhase.CUSTOM, vars);
+        heap.set(VarOrigin.CUSTOM, vars);
         assertEquals("val_a", heap.get("A"));
         assertEquals("val_b", heap.get("B"));
     }
@@ -267,32 +267,32 @@ class VarsHeapImplTest {
     @Test
     void setAsDirect() {
         var heap = VarsHeapImpl.create();
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("A", GenericVariable.builder().value("val_a").expand(true).build());
-        heap.setAsDirect(VarDefinedPhase.CUSTOM, vars);
+        heap.setAsDirect(VarOrigin.CUSTOM, vars);
         assertEquals("val_a", heap.get("A"));
     }
 
     @Test
     void setNullVars() {
         var heap = VarsHeapImpl.create();
-        heap.set(VarDefinedPhase.CUSTOM, (VariablesSpec<?>) null);
+        heap.set(VarOrigin.CUSTOM, (VariablesSpec<?>) null);
         assertEquals(0, heap.size());
     }
 
     @Test
     void setAsDirectNullVars() {
         var heap = VarsHeapImpl.create();
-        heap.setAsDirect(VarDefinedPhase.CUSTOM, null);
+        heap.setAsDirect(VarOrigin.CUSTOM, null);
         assertEquals(0, heap.size());
     }
 
     @Test
     void phaseView() {
         var heap = VarsHeapImpl.create();
-        var view = heap.withPhase(VarDefinedPhase.CUSTOM);
+        var view = heap.withOrigin(VarOrigin.CUSTOM);
         assertNotNull(view);
-        assertEquals(VarDefinedPhase.CUSTOM, view.phase());
+        assertEquals(VarOrigin.CUSTOM, view.origin());
         assertSame(heap, view.heap());
 
         view.direct("NAME", "val");
@@ -302,25 +302,25 @@ class VarsHeapImplTest {
     @Test
     void phaseViewSetVars() {
         var heap = VarsHeapImpl.create();
-        var vars = VariablesSpec.<IVariable>create();
+        var vars = VariablesSpec.<Variable>create();
         vars.put("KEY", JobVariable.of("value"));
-        heap.withPhase(VarDefinedPhase.CUSTOM).set(vars);
+        heap.withOrigin(VarOrigin.CUSTOM).set(vars);
         assertEquals("value", heap.get("KEY"));
     }
 
     @Test
     void phaseViewDirectBoolean() {
         var heap = VarsHeapImpl.create();
-        heap.withPhase(VarDefinedPhase.CUSTOM).direct("FLAG", true);
+        heap.withOrigin(VarOrigin.CUSTOM).direct("FLAG", true);
         assertEquals("true", heap.get("FLAG"));
-        heap.withPhase(VarDefinedPhase.CUSTOM).direct("FLAG2", (Boolean) null);
+        heap.withOrigin(VarOrigin.CUSTOM).direct("FLAG2", (Boolean) null);
         assertNull(heap.get("FLAG2"));
     }
 
     @Test
     void phaseViewDirectMulti() {
         var heap = VarsHeapImpl.create();
-        heap.withPhase(VarDefinedPhase.CUSTOM)
+        heap.withOrigin(VarOrigin.CUSTOM)
                 .directMulti(Map.of("A", "1", "B", "2"));
         assertEquals("1", heap.get("A"));
         assertEquals("2", heap.get("B"));
@@ -329,8 +329,8 @@ class VarsHeapImplTest {
     @Test
     void phaseViewPatternMulti() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, "X", "hello");
-        heap.withPhase(VarDefinedPhase.CUSTOM)
+        heap.direct(VarOrigin.RUNTIME_ENV, "X", "hello");
+        heap.withOrigin(VarOrigin.CUSTOM)
                 .pattern("A", "$X")
                 .patternMulti(Map.of("B", "$X"));
         assertEquals("hello", heap.get("A"));
@@ -340,7 +340,7 @@ class VarsHeapImplTest {
     @Test
     void entryMethods() {
         var entry = VarsHeap.Entry.builder()
-                .phase(VarDefinedPhase.DEFINED_JOB)
+                .origin(VarOrigin.DEFINED_JOB)
                 .name("__LIBCI_TEST_VAR")
                 .pattern("build-job")
                 .expanded("build-job")
@@ -355,7 +355,7 @@ class VarsHeapImplTest {
         @Test
         void isRuntimeEnv() {
             var entry = VarsHeap.Entry.builder()
-                    .phase(VarDefinedPhase.RUNTIME_ENV)
+                    .origin(VarOrigin.RUNTIME_ENV)
                     .name("KEY")
                     .pattern("val")
                     .expanded("val")
@@ -368,13 +368,13 @@ class VarsHeapImplTest {
     @Test
     void entryNotPipelineDefined() {
         var e1 = VarsHeap.Entry.builder()
-                .phase(VarDefinedPhase.RUNTIME_ENV)
+                .origin(VarOrigin.RUNTIME_ENV)
                 .name("X")
                 .pattern("x")
                 .expanded("x")
                 .build();
         var e2 = VarsHeap.Entry.builder()
-                .phase(VarDefinedPhase.DEFINED_WORKFLOW)
+                .origin(VarOrigin.DEFINED_WORKFLOW)
                 .name("X")
                 .pattern("x")
                 .expanded("x")
@@ -386,7 +386,7 @@ class VarsHeapImplTest {
     @Test
     void varSupplierExpand() {
         var heap = VarsHeapImpl.create();
-        heap.direct(VarDefinedPhase.RUNTIME_ENV, "NAME", "world");
+        heap.direct(VarOrigin.RUNTIME_ENV, "NAME", "world");
         assertEquals("hello world", heap.expand("hello $NAME"));
         assertEquals("", heap.expand(null));
     }
@@ -397,15 +397,15 @@ class VarsHeapImplTest {
         @Test
         void directCarriesMeta() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val", VarMeta.FILE);
             assertTrue(this.entryOf(heap, "KEY").meta().file());
         }
 
         @Test
         void patternCarriesMeta() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.RUNTIME_ENV, "BASE", "hello");
-            heap.pattern(VarDefinedPhase.DEFINED_JOB, "KEY", "$BASE", VarMeta.MASKED);
+            heap.direct(VarOrigin.RUNTIME_ENV, "BASE", "hello");
+            heap.pattern(VarOrigin.DEFINED_JOB, "KEY", "$BASE", VarMeta.MASKED);
             var entry = this.entryOf(heap, "KEY");
             assertEquals("hello", entry.expanded());
             assertTrue(entry.meta().masked());
@@ -414,15 +414,15 @@ class VarsHeapImplTest {
         @Test
         void defaultIsNone() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val");
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val");
             assertEquals(VarMeta.NONE, this.entryOf(heap, "KEY").meta());
         }
 
         @Test
         void importsPreservesMeta() {
             var from = VarsHeapImpl.create();
-            from.direct(VarDefinedPhase.DEFINED_JOB, "DIRECT", "val", VarMeta.FILE);
-            from.pattern(VarDefinedPhase.DEFINED_JOB, "PATTERN", "x$DIRECT", VarMeta.MASKED);
+            from.direct(VarOrigin.DEFINED_JOB, "DIRECT", "val", VarMeta.FILE);
+            from.pattern(VarOrigin.DEFINED_JOB, "PATTERN", "x$DIRECT", VarMeta.MASKED);
 
             var to = VarsHeapImpl.create();
             to.imports(from);
@@ -434,7 +434,7 @@ class VarsHeapImplTest {
         @Test
         void importsWithFilterPreservesMeta() {
             var from = VarsHeapImpl.create();
-            from.direct(VarDefinedPhase.DEFINED_JOB, "KEEP", "val", VarMeta.FILE);
+            from.direct(VarOrigin.DEFINED_JOB, "KEEP", "val", VarMeta.FILE);
 
             var to = VarsHeapImpl.create();
             to.imports(from, e -> "KEEP".equals(e.name()));
@@ -444,8 +444,8 @@ class VarsHeapImplTest {
         @Test
         void overrideReplacesMetaWholesale() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "v1", VarMeta.FILE);
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "v2", VarMeta.MASKED);
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "v1", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "v2", VarMeta.MASKED);
 
             var meta = this.entryOf(heap, "KEY").meta();
             assertEquals(VarMeta.MASKED, meta);
@@ -455,8 +455,8 @@ class VarsHeapImplTest {
         @Test
         void lowerPhaseKeepsPreviousMeta() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.PREDEFINED_SYS, "KEY", "sys", VarMeta.FILE);
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "job", VarMeta.MASKED);
+            heap.direct(VarOrigin.PREDEFINED_SYS, "KEY", "sys", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "job", VarMeta.MASKED);
 
             var meta = this.entryOf(heap, "KEY").meta();
             assertEquals("sys", heap.get("KEY"));
@@ -467,8 +467,8 @@ class VarsHeapImplTest {
         @Test
         void phaseViewAppliesMeta() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.RUNTIME_ENV, "BASE", "hello");
-            heap.withPhase(VarDefinedPhase.DEFINED_JOB)
+            heap.direct(VarOrigin.RUNTIME_ENV, "BASE", "hello");
+            heap.withOrigin(VarOrigin.DEFINED_JOB)
                     .meta(VarMeta.FILE)
                     .direct("A", "val")
                     .pattern("B", "$BASE")
@@ -483,7 +483,7 @@ class VarsHeapImplTest {
         @Test
         void phaseViewMetaDoesNotMutateOriginal() {
             var heap = VarsHeapImpl.create();
-            var plain = heap.withPhase(VarDefinedPhase.DEFINED_JOB);
+            var plain = heap.withOrigin(VarOrigin.DEFINED_JOB);
             var marked = plain.meta(VarMeta.FILE);
 
             assertEquals(VarMeta.NONE, plain.meta());
@@ -544,9 +544,9 @@ class VarsHeapImplTest {
         @Test
         void setVarsWithExplicitMeta() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("A", GenericVariable.builder().value("val_a").build());
-            heap.set(VarDefinedPhase.DEFINED_JOB, vars, VarMeta.FILE);
+            heap.set(VarOrigin.DEFINED_JOB, vars, VarMeta.FILE);
 
             assertTrue(this.entryOf(heap, "A").meta().file());
         }
@@ -554,9 +554,9 @@ class VarsHeapImplTest {
         @Test
         void phaseViewSetVarsCarriesMeta() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("A", GenericVariable.builder().value("val_a").build());
-            heap.withPhase(VarDefinedPhase.DEFINED_JOB)
+            heap.withOrigin(VarOrigin.DEFINED_JOB)
                     .meta(VarMeta.FILE)
                     .set(vars);
 
@@ -566,9 +566,9 @@ class VarsHeapImplTest {
         @Test
         void variableCarriesMetaOnBothBranches() {
             var heap = VarsHeapImpl.create();
-            heap.set(VarDefinedPhase.DEFINED_JOB, "EXPANDED",
+            heap.set(VarOrigin.DEFINED_JOB, "EXPANDED",
                     GenericVariable.builder().value("v").expand(true).build(), VarMeta.MASKED);
-            heap.set(VarDefinedPhase.DEFINED_JOB, "DIRECT",
+            heap.set(VarOrigin.DEFINED_JOB, "DIRECT",
                     GenericVariable.builder().value("v").expand(false).build(), VarMeta.MASKED);
 
             var expanded = this.entryOf(heap, "EXPANDED");
@@ -583,7 +583,7 @@ class VarsHeapImplTest {
         @Test
         void snapshotKeepsMeta() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val", VarMeta.FILE);
 
             var snapshot = heap.snapshot();
             assertTrue(this.entryOf(snapshot, "KEY").meta().file());
@@ -594,7 +594,7 @@ class VarsHeapImplTest {
             var heap = VarsHeapImpl.create();
             heap.seal();
             assertThrows(IllegalStateException.class,
-                    () -> heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val", VarMeta.FILE));
+                    () -> heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val", VarMeta.FILE));
         }
 
         @Test
@@ -609,7 +609,7 @@ class VarsHeapImplTest {
         @Test
         void setVariableDefaultsToNone() {
             var heap = VarsHeapImpl.create();
-            heap.set(VarDefinedPhase.DEFINED_JOB, "KEY", JobVariable.of("v"));
+            heap.set(VarOrigin.DEFINED_JOB, "KEY", JobVariable.of("v"));
 
             assertEquals("v", heap.get("KEY"));
             assertEquals(VarMeta.NONE, this.entryOf(heap, "KEY").meta());
@@ -618,7 +618,7 @@ class VarsHeapImplTest {
         @Test
         void setVariableCarriesDefinitionMeta() {
             var heap = VarsHeapImpl.create();
-            heap.set(VarDefinedPhase.DEFINED_DOCUMENT, "KUBECONFIG",
+            heap.set(VarOrigin.DEFINED_DOCUMENT, "KUBECONFIG",
                     new FileVariable("content"));
 
             assertTrue(this.entryOf(heap, "KUBECONFIG").meta().file());
@@ -627,7 +627,7 @@ class VarsHeapImplTest {
         @Test
         void explicitNoneDoesNotEraseDefinitionMeta() {
             var heap = VarsHeapImpl.create();
-            heap.set(VarDefinedPhase.DEFINED_DOCUMENT, "CERT",
+            heap.set(VarOrigin.DEFINED_DOCUMENT, "CERT",
                     new FileVariable("v"), VarMeta.NONE);
 
             assertTrue(this.entryOf(heap, "CERT").meta().file());
@@ -636,9 +636,9 @@ class VarsHeapImplTest {
         @Test
         void fileVariableIsStoredVerbatim() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.RUNTIME_ENV, "BASE", "content");
+            heap.direct(VarOrigin.RUNTIME_ENV, "BASE", "content");
 
-            heap.set(VarDefinedPhase.DEFINED_DOCUMENT, "CERT",
+            heap.set(VarOrigin.DEFINED_DOCUMENT, "CERT",
                     new FileVariable("$BASE"));
 
             var entry = this.entryOf(heap, "CERT");
@@ -650,11 +650,11 @@ class VarsHeapImplTest {
         @Test
         void setVarsCarriesDefinitionMeta() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("PLAIN", GenericVariable.builder().value("v1").build());
             vars.put("FILE", new FileVariable("v2"));
 
-            heap.set(VarDefinedPhase.DEFINED_DOCUMENT, vars);
+            heap.set(VarOrigin.DEFINED_DOCUMENT, vars);
 
             assertEquals(VarMeta.NONE, this.entryOf(heap, "PLAIN").meta());
             assertTrue(this.entryOf(heap, "FILE").meta().file());
@@ -663,10 +663,10 @@ class VarsHeapImplTest {
         @Test
         void setAsDirectCarriesDefinitionMeta() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("FILE", new FileVariable("$BASE"));
 
-            heap.setAsDirect(VarDefinedPhase.DEFINED_JOB, vars);
+            heap.setAsDirect(VarOrigin.DEFINED_JOB, vars);
 
             var entry = this.entryOf(heap, "FILE");
             assertNull(entry.pattern());
@@ -677,10 +677,10 @@ class VarsHeapImplTest {
         @Test
         void setVarsMergesExplicitMeta() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("FILE", new FileVariable("v"));
 
-            heap.set(VarDefinedPhase.DEFINED_JOB, vars, VarMeta.MASKED);
+            heap.set(VarOrigin.DEFINED_JOB, vars, VarMeta.MASKED);
 
             var meta = this.entryOf(heap, "FILE").meta();
             assertTrue(meta.file());
@@ -690,7 +690,7 @@ class VarsHeapImplTest {
         @Test
         void explicitMetaFillsUnsetMarkers() {
             var heap = VarsHeapImpl.create();
-            heap.set(VarDefinedPhase.DEFINED_JOB, "KEY",
+            heap.set(VarOrigin.DEFINED_JOB, "KEY",
                     GenericVariable.builder().value("v").build(),
                     VarMeta.NONE.withInternal(true));
 
@@ -700,7 +700,7 @@ class VarsHeapImplTest {
         @Test
         void variableMetaWinsOverExplicitMeta() {
             var heap = VarsHeapImpl.create();
-            var declaredInternal = new IVariable() {
+            var declaredInternal = new Variable() {
                 @Override
                 public String value() {
                     return "v";
@@ -712,7 +712,7 @@ class VarsHeapImplTest {
                 }
             };
 
-            heap.set(VarDefinedPhase.DEFINED_JOB, "KEY", declaredInternal,
+            heap.set(VarOrigin.DEFINED_JOB, "KEY", declaredInternal,
                     VarMeta.NONE.withInternal(false));
 
             assertTrue(this.entryOf(heap, "KEY").isInternal());
@@ -731,10 +731,10 @@ class VarsHeapImplTest {
         @Test
         void setAsDirectKeepsPlainVariablesUnmarked() {
             var heap = VarsHeapImpl.create();
-            var vars = VariablesSpec.<IVariable>create();
+            var vars = VariablesSpec.<Variable>create();
             vars.put("PLAIN", GenericVariable.builder().value("$BASE").build());
 
-            heap.setAsDirect(VarDefinedPhase.DEFINED_JOB, vars);
+            heap.setAsDirect(VarOrigin.DEFINED_JOB, vars);
 
             var entry = this.entryOf(heap, "PLAIN");
             assertNull(entry.pattern());
@@ -745,7 +745,7 @@ class VarsHeapImplTest {
         @Test
         void builderDefaultsToNone() {
             var entry = VarsHeap.Entry.builder()
-                    .phase(VarDefinedPhase.DEFINED_JOB)
+                    .origin(VarOrigin.DEFINED_JOB)
                     .name("KEY")
                     .expanded("val")
                     .build();
@@ -755,7 +755,7 @@ class VarsHeapImplTest {
         @Test
         void nullMetaFallsBackToNone() {
             var entry = VarsHeap.Entry.builder()
-                    .phase(VarDefinedPhase.DEFINED_JOB)
+                    .origin(VarOrigin.DEFINED_JOB)
                     .name("KEY")
                     .expanded("val")
                     .meta(null)
@@ -766,7 +766,7 @@ class VarsHeapImplTest {
         @Test
         void serializationKeepsMeta() throws Exception {
             var entry = VarsHeap.Entry.builder()
-                    .phase(VarDefinedPhase.DEFINED_JOB)
+                    .origin(VarOrigin.DEFINED_JOB)
                     .name("KEY")
                     .pattern("$BASE")
                     .expanded("val")
@@ -797,7 +797,7 @@ class VarsHeapImplTest {
         @Test
         void hidesFileVariables() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
 
             assertNull(heap.expandableView().get("CERT"));
             assertEquals("[]", VarPatterns.expand("[$CERT]", heap.expandableView()));
@@ -808,7 +808,7 @@ class VarsHeapImplTest {
         @Test
         void keepsRawValuesByDefault() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
 
             assertEquals("[file-content]", heap.expand("[$CERT]"));
         }
@@ -816,7 +816,7 @@ class VarsHeapImplTest {
         @Test
         void escapedDollarIsNotAffected() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_DOCUMENT, "CERT", "file-content", VarMeta.FILE);
 
             assertEquals("$CERT", heap.expand("$$CERT"));
         }
@@ -824,8 +824,8 @@ class VarsHeapImplTest {
         @Test
         void hidesInternalVariables() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.CUSTOM, "__LIBCI_DEPLOY_KUBE_CONF_FILE", "/tmp/kube");
-            heap.direct(VarDefinedPhase.CUSTOM, "EXPLICIT", "val", VarMeta.NONE.withInternal(true));
+            heap.direct(VarOrigin.CUSTOM, "__LIBCI_DEPLOY_KUBE_CONF_FILE", "/tmp/kube");
+            heap.direct(VarOrigin.CUSTOM, "EXPLICIT", "val", VarMeta.NONE.withInternal(true));
 
             assertNull(heap.expandableView().get("__LIBCI_DEPLOY_KUBE_CONF_FILE"));
             assertNull(heap.expandableView().get("EXPLICIT"));
@@ -835,7 +835,7 @@ class VarsHeapImplTest {
         @Test
         void resolvesMaskedVariables() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "TOKEN", "s3cret", VarMeta.MASKED);
+            heap.direct(VarOrigin.DEFINED_DOCUMENT, "TOKEN", "s3cret", VarMeta.MASKED);
 
             assertEquals("s3cret", heap.expandableView().get("TOKEN"));
             assertEquals("[s3cret]", heap.expand("[${TOKEN}]"));
@@ -844,9 +844,9 @@ class VarsHeapImplTest {
         @Test
         void patternInterpolationUsesRawValues() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_DOCUMENT, "CERT", "content", VarMeta.FILE);
+            heap.direct(VarOrigin.DEFINED_DOCUMENT, "CERT", "content", VarMeta.FILE);
 
-            heap.pattern(VarDefinedPhase.DEFINED_JOB, "CERT_PATH", "/tmp/$CERT");
+            heap.pattern(VarOrigin.DEFINED_JOB, "CERT_PATH", "/tmp/$CERT");
 
             assertEquals("/tmp/content", heap.get("CERT_PATH"));
         }
@@ -854,7 +854,7 @@ class VarsHeapImplTest {
         @Test
         void findReturnsStoredInstance() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val");
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val");
             var stored = heap.entries().iterator().next();
 
             assertSame(stored, heap.find("KEY"));
@@ -863,7 +863,7 @@ class VarsHeapImplTest {
         @Test
         void exposedWhenInternalIsExplicitlyFalse() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.CUSTOM, "__LIBCI_CUSTOM", "val",
+            heap.direct(VarOrigin.CUSTOM, "__LIBCI_CUSTOM", "val",
                     VarMeta.NONE.withInternal(false));
 
             assertEquals("val", heap.expandableView().get("__LIBCI_CUSTOM"));
@@ -873,7 +873,7 @@ class VarsHeapImplTest {
         @Test
         void keepsResolvingAfterSeal() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.DEFINED_JOB, "KEY", "val");
+            heap.direct(VarOrigin.DEFINED_JOB, "KEY", "val");
             heap.seal();
 
             assertEquals("val", heap.expandableView().get("KEY"));
@@ -883,7 +883,7 @@ class VarsHeapImplTest {
         @Test
         void resolvesRuntimeEnvVariables() {
             var heap = VarsHeapImpl.create();
-            heap.direct(VarDefinedPhase.RUNTIME_ENV, "FROM_HOST", "host-value");
+            heap.direct(VarOrigin.RUNTIME_ENV, "FROM_HOST", "host-value");
 
             assertEquals("host-value", heap.expandableView().get("FROM_HOST"));
             assertEquals("host-value", heap.expand("$FROM_HOST"));
@@ -894,8 +894,8 @@ class VarsHeapImplTest {
         KUBECONFIG;
 
         @Override
-        public VarDefinedPhase phase() {
-            return VarDefinedPhase.DEFINED_JOB;
+        public VarOrigin origin() {
+            return VarOrigin.DEFINED_JOB;
         }
 
         @Override
@@ -904,7 +904,7 @@ class VarsHeapImplTest {
         }
     }
 
-    private record FileVariable(String value) implements IVariable {
+    private record FileVariable(String value) implements Variable {
 
         @Override
         public VarMeta meta() {
@@ -916,8 +916,8 @@ class VarsHeapImplTest {
         TOKEN;
 
         @Override
-        public VarDefinedPhase phase() {
-            return VarDefinedPhase.DEFINED_JOB;
+        public VarOrigin origin() {
+            return VarOrigin.DEFINED_JOB;
         }
 
         @Override

@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.febit.libci.engine.internal.load.DocumentUtils.copy;
-import static org.febit.libci.engine.internal.load.DocumentUtils.flat;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DocumentUtilsTest {
@@ -63,13 +62,13 @@ class DocumentUtilsTest {
                 new HashMap<>(),
                 copy(List.of(1, "a", true))
         )) {
-            assertSame(v, DocumentUtils.flat(v));
+            assertSame(v, DocumentUtils.flatten(v));
         }
 
         var list = new ArrayList<>();
         //noinspection CollectionAddedToSelf
         list.add(list);
-        assertThrows(ProvisionalException.class, () -> DocumentUtils.flat(list));
+        assertThrows(ProvisionalException.class, () -> DocumentUtils.flatten(list));
 
         Object original = copy(List.of(
                 1, "a",
@@ -89,7 +88,7 @@ class DocumentUtilsTest {
                         "x", "y",
                         "y", List.of(1, 2, 3, 4, 5, 6)
                 )
-        ), flat(original));
+        ), DocumentUtils.flatten(original));
     }
 
     @Test

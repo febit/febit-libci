@@ -17,7 +17,10 @@ package org.febit.libci.engine.internal.rule.ir;
 
 import org.febit.libci.engine.internal.rule.Context;
 
-public sealed interface IPredicate extends IExpr permits BiPredicate, BiPredicateChain, NotEmptyPredicate {
+import org.jspecify.annotations.Nullable;
 
-    boolean eval(Context context);
+public sealed interface Value extends Expr permits DirectValue, VarValue {
+
+    @Nullable
+    Object eval(Context context);
 }

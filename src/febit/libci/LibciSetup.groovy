@@ -4,7 +4,7 @@ import org.febit.libci.engine.LibciVersion
 import org.febit.libci.engine.extern.git.GitMetadataParser
 import org.febit.libci.engine.extern.git.GitRefPolicy
 import org.febit.libci.engine.extern.git.ScmPredefined
-import org.febit.libci.engine.var.VarDefinedPhase
+import org.febit.libci.engine.var.VarOrigin
 import org.febit.libci.engine.var.VarsHeap
 
 import java.time.Instant
@@ -166,7 +166,7 @@ class LibciSetup {
         }
 
         private void customInput() {
-            vars.withPhase(VarDefinedPhase.CUSTOM)
+            vars.withOrigin(VarOrigin.CUSTOM)
                 .directMulti(ctx.conf.vars)
         }
 
@@ -182,7 +182,7 @@ class LibciSetup {
             def conf = ctx.conf
             def jobStartedAt = Instant.ofEpochMilli(ctx.currentBuild.startTimeInMillis)
 
-            vars.withPhase(VarDefinedPhase.PREDEFINED_SYS)
+            vars.withOrigin(VarOrigin.PREDEFINED_SYS)
                 .pattern('LIBCI_JENKINS_URL', '$JENKINS_URL')
                 .pattern('HOME', conf.container.homeDir)
 

@@ -71,8 +71,8 @@ class RuleChangesSpecTest {
     }
 
     @Test
-    void implementsISpec() {
-        assertInstanceOf(ISpec.class, RuleChangesSpec.EMPTY);
+    void implementsSpec() {
+        assertInstanceOf(Spec.class, RuleChangesSpec.EMPTY);
     }
 
     @Nested

@@ -4,6 +4,7 @@
 .codebuddy
 
 .m2
+.tmp
 target
 build
 dist

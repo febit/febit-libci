@@ -17,7 +17,7 @@ package org.febit.libci.engine.var;
 
 import org.febit.libci.engine.dotenv.DotenvEntry;
 import org.febit.libci.engine.model.VariablesSpec;
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.SpecMapper;
 
 import org.jspecify.annotations.Nullable;
@@ -42,49 +42,49 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
         boolean filter(Entry entry);
     }
 
-    interface PhaseView<H extends VarsHeap<H>> extends Serializable {
+    interface OriginView<H extends VarsHeap<H>> extends Serializable {
 
         H heap();
 
-        VarDefinedPhase phase();
+        VarOrigin origin();
 
         VarMeta meta();
 
         /**
          * Returns a view carrying {@code meta}; the current view is unchanged.
          */
-        default PhaseView<H> meta(VarMeta meta) {
-            return new PhaseViewImpl<>(heap(), phase(), meta);
+        default OriginView<H> meta(VarMeta meta) {
+            return new OriginViewImpl<>(heap(), origin(), meta);
         }
 
-        default PhaseView<H> set(@Nullable VariablesSpec<?> vars) {
-            heap().set(phase(), vars, meta());
+        default OriginView<H> set(@Nullable VariablesSpec<?> vars) {
+            heap().set(origin(), vars, meta());
             return this;
         }
 
-        default PhaseView<H> direct(String name, @Nullable String value) {
-            heap().set(phase(), name, null, value, meta());
+        default OriginView<H> direct(String name, @Nullable String value) {
+            heap().set(origin(), name, null, value, meta());
             return this;
         }
 
-        default PhaseView<H> direct(String name, @Nullable Boolean value) {
+        default OriginView<H> direct(String name, @Nullable Boolean value) {
             direct(name, value == null ? null : value.toString());
             return this;
         }
 
-        default PhaseView<H> directMulti(@Nullable Map<String, String> vars) {
+        default OriginView<H> directMulti(@Nullable Map<String, String> vars) {
             if (vars != null) {
                 vars.forEach(this::direct);
             }
             return this;
         }
 
-        default PhaseView<H> pattern(String name, @Nullable String pattern) {
-            heap().set(phase(), name, pattern, heap().expand(pattern), meta());
+        default OriginView<H> pattern(String name, @Nullable String pattern) {
+            heap().set(origin(), name, pattern, heap().expand(pattern), meta());
             return this;
         }
 
-        default PhaseView<H> patternMulti(@Nullable Map<String, String> vars) {
+        default OriginView<H> patternMulti(@Nullable Map<String, String> vars) {
             if (vars != null) {
                 vars.forEach(this::pattern);
             }
@@ -138,26 +138,26 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
      * @throws IllegalStateException if the heap is sealed
      */
     H set(
-            VarDefinedPhase phase,
+            VarOrigin origin,
             String name,
             @Nullable String pattern,
             @Nullable String expanded,
             VarMeta meta
     );
 
-    default H set(VarDefinedPhase phase, String name, @Nullable String pattern, @Nullable String expanded) {
-        return set(phase, name, pattern, expanded, VarMeta.NONE);
+    default H set(VarOrigin origin, String name, @Nullable String pattern, @Nullable String expanded) {
+        return set(origin, name, pattern, expanded, VarMeta.NONE);
     }
 
     default H set(IDefined defined, @Nullable String pattern, @Nullable String expanded) {
-        return set(defined.phase(), defined.name(), pattern, expanded, defined.meta());
+        return set(defined.origin(), defined.name(), pattern, expanded, defined.meta());
     }
 
     H snapshot();
 
     Collection<Entry> entries();
 
-    PhaseView<H> withPhase(VarDefinedPhase phase);
+    OriginView<H> withOrigin(VarOrigin origin);
 
     /**
      * Seals the heap; later modifications throw {@link IllegalStateException}.
@@ -172,8 +172,8 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
     }
 
     /** Set a variable, with the markers of its own definition. */
-    default H set(VarDefinedPhase phase, String name, IVariable variable) {
-        return set(phase, name, variable, VarMeta.NONE);
+    default H set(VarOrigin origin, String name, Variable variable) {
+        return set(origin, name, variable, VarMeta.NONE);
     }
 
     /**
@@ -182,66 +182,66 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
      *
      * <p>A file typed variable is always stored verbatim.
      */
-    default H set(VarDefinedPhase phase, String name, IVariable variable, VarMeta meta) {
+    default H set(VarOrigin origin, String name, Variable variable, VarMeta meta) {
         var merged = variable.meta().merge(meta);
         return Boolean.FALSE.equals(variable.expand()) || merged.file()
-                ? direct(phase, name, variable.value(), merged)
-                : pattern(phase, name, variable.value(), merged);
+                ? direct(origin, name, variable.value(), merged)
+                : pattern(origin, name, variable.value(), merged);
     }
 
-    default H set(IDefined defined, IVariable variable) {
-        return set(defined.phase(), defined.name(), variable, defined.meta());
+    default H set(IDefined defined, Variable variable) {
+        return set(defined.origin(), defined.name(), variable, defined.meta());
     }
 
-    default H set(VarDefinedPhase phase, @Nullable VariablesSpec<?> vars) {
-        return set(phase, vars, VarMeta.NONE);
+    default H set(VarOrigin origin, @Nullable VariablesSpec<?> vars) {
+        return set(origin, vars, VarMeta.NONE);
     }
 
-    default H set(VarDefinedPhase phase, @Nullable VariablesSpec<?> vars, VarMeta meta) {
+    default H set(VarOrigin origin, @Nullable VariablesSpec<?> vars, VarMeta meta) {
         if (vars == null) {
             return me();
         }
-        vars.forEach((k, v) -> set(phase, k, v, meta));
+        vars.forEach((k, v) -> set(origin, k, v, meta));
         return me();
     }
 
     /**
      * Set variables as direct (non-expand).
      */
-    default H setAsDirect(VarDefinedPhase phase, @Nullable VariablesSpec<?> vars) {
+    default H setAsDirect(VarOrigin origin, @Nullable VariablesSpec<?> vars) {
         if (vars == null) {
             return me();
         }
-        vars.forEach((k, v) -> direct(phase, k, v.value(), v.meta()));
+        vars.forEach((k, v) -> direct(origin, k, v.value(), v.meta()));
         return me();
     }
 
-    default H direct(VarDefinedPhase phase, String name, @Nullable String value) {
-        return set(phase, name, null, value);
+    default H direct(VarOrigin origin, String name, @Nullable String value) {
+        return set(origin, name, null, value);
     }
 
-    default H direct(VarDefinedPhase phase, String name, @Nullable String value, VarMeta meta) {
-        return set(phase, name, null, value, meta);
+    default H direct(VarOrigin origin, String name, @Nullable String value, VarMeta meta) {
+        return set(origin, name, null, value, meta);
     }
 
     default H direct(IDefined defined, @Nullable String value) {
-        return set(defined.phase(), defined.name(), null, value, defined.meta());
+        return set(defined.origin(), defined.name(), null, value, defined.meta());
     }
 
     default void setNull(IDefined defined) {
         direct(defined, "");
     }
 
-    default H pattern(VarDefinedPhase phase, String name, @Nullable String pattern) {
-        return set(phase, name, pattern, expand(pattern));
+    default H pattern(VarOrigin origin, String name, @Nullable String pattern) {
+        return set(origin, name, pattern, expand(pattern));
     }
 
-    default H pattern(VarDefinedPhase phase, String name, @Nullable String pattern, VarMeta meta) {
-        return set(phase, name, pattern, expand(pattern), meta);
+    default H pattern(VarOrigin origin, String name, @Nullable String pattern, VarMeta meta) {
+        return set(origin, name, pattern, expand(pattern), meta);
     }
 
     default H pattern(IDefined defined, @Nullable String pattern) {
-        return set(defined.phase(), defined.name(), pattern, expand(pattern), defined.meta());
+        return set(defined.origin(), defined.name(), pattern, expand(pattern), defined.meta());
     }
 
     /**
@@ -251,9 +251,9 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
         var meta = entry.meta();
         var pattern = entry.pattern();
         if (pattern == null) {
-            return direct(entry.phase(), entry.name(), entry.expanded(), meta);
+            return direct(entry.origin(), entry.name(), entry.expanded(), meta);
         }
-        return pattern(entry.phase(), entry.name(), pattern, meta);
+        return pattern(entry.origin(), entry.name(), pattern, meta);
     }
 
     default H imports(VarsHeap<?> from) {
@@ -270,7 +270,7 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
 
     default H importsDotenv(List<DotenvEntry> dotenv) {
         dotenv.forEach(e ->
-                direct(VarDefinedPhase.JOB_REPORT_DOTENV, e.key(), e.value())
+                direct(VarOrigin.JOB_REPORT_DOTENV, e.key(), e.value())
         );
         return me();
     }
@@ -289,14 +289,14 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
         return SpecMapper.jsonify(exportExpanded(), pretty);
     }
 
-    record PhaseViewImpl<H extends VarsHeap<H>>(
+    record OriginViewImpl<H extends VarsHeap<H>>(
             H heap,
-            VarDefinedPhase phase,
+            VarOrigin origin,
             VarMeta meta
-    ) implements PhaseView<H> {
+    ) implements OriginView<H> {
 
-        public PhaseViewImpl(H heap, VarDefinedPhase phase) {
-            this(heap, phase, VarMeta.NONE);
+        public OriginViewImpl(H heap, VarOrigin origin) {
+            this(heap, origin, VarMeta.NONE);
         }
     }
 
@@ -304,7 +304,7 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
             builderClassName = "Builder"
     )
     record Entry(
-            @lombok.NonNull VarDefinedPhase phase,
+            @lombok.NonNull VarOrigin origin,
             @lombok.NonNull String name,
             @Nullable String pattern,
             String expanded,
@@ -324,12 +324,12 @@ public interface VarsHeap<H extends VarsHeap<H>> extends VarSupplier {
         }
 
         public boolean isRuntimeEnv() {
-            return phase == VarDefinedPhase.RUNTIME_ENV;
+            return origin == VarOrigin.RUNTIME_ENV;
         }
 
         public boolean isNotPipelineDefined() {
-            return phase != VarDefinedPhase.DEFINED_WORKFLOW
-                    && phase != VarDefinedPhase.DEFINED_DOCUMENT;
+            return origin != VarOrigin.DEFINED_WORKFLOW
+                    && origin != VarOrigin.DEFINED_DOCUMENT;
         }
     }
 }

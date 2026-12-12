@@ -22,9 +22,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import org.febit.lang.PeriodDuration;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
-import org.febit.libci.engine.model.variable.IVariable;
 import org.febit.libci.engine.model.variable.JobRuleVariable;
 import org.febit.libci.engine.model.variable.JobVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.Immutables;
 
 import lombok.AccessLevel;
@@ -86,7 +86,7 @@ public record JobSpec(
         @Nullable List<Func> run,
 
         @JsonDeserialize(contentAs = JobVariable.class)
-        @lombok.NonNull VariablesSpec<IVariable> variables,
+        @lombok.NonNull VariablesSpec<Variable> variables,
 
         @Nullable Env environment,
         // Ref: https://docs.gitlab.com/ci/yaml/#coverage
@@ -118,7 +118,7 @@ public record JobSpec(
         @Expandable(phase = ExpandPhase.PLAN)
         @Nullable List<String> dependencies
 
-) implements ISpec {
+) implements Spec {
 
     public JobSpec {
         services = Immutables.of(services);
@@ -418,7 +418,7 @@ public record JobSpec(
     public record AllowFailure(
             @Nullable Boolean value,
             @lombok.NonNull List<Integer> exitCodes
-    ) implements ISpec {
+    ) implements Spec {
 
         public static final AllowFailure FALSE = AllowFailure.builder()
                 .value(false)
@@ -459,7 +459,7 @@ public record JobSpec(
             @lombok.NonNull List<String> paths,
             @Expandable(phase = ExpandPhase.RUN)
             @lombok.NonNull List<String> fallbackKeys
-    ) implements ISpec {
+    ) implements Spec {
 
         public Cache {
             paths = Immutables.of(paths);
@@ -504,7 +504,7 @@ public record JobSpec(
             @Nullable String prefix,
             @Expandable(phase = ExpandPhase.RUN)
             @lombok.NonNull List<String> files
-    ) implements ISpec {
+    ) implements Spec {
 
         public static final CacheKey DEFAULT = CacheKey.builder().value("default").build();
 
@@ -544,7 +544,7 @@ public record JobSpec(
             @Nullable String onStop,
             @Nullable PeriodDuration autoStopIn,
             @Nullable EnvKubernetes kubernetes
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -578,7 +578,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.RUN)
             String fluxResourcePath
-    ) implements ISpec {
+    ) implements Spec {
     }
 
     @Jacksonized
@@ -590,7 +590,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.COMMAND)
             List<String> preGetSourcesScript
-    ) implements ISpec {
+    ) implements Spec {
 
         public static final Hooks NONE = Hooks.builder().build();
 
@@ -607,7 +607,7 @@ public record JobSpec(
     public record IdToken(
             @Expandable(phase = ExpandPhase.RUN)
             @lombok.NonNull List<String> aud
-    ) implements ISpec {
+    ) implements Spec {
 
         public IdToken {
             aud = Immutables.of(aud);
@@ -648,7 +648,7 @@ public record JobSpec(
             ImageKubernetes kubernetes,
             @Nullable
             List<String> entrypoint
-    ) implements ISpec {
+    ) implements Spec {
 
         public Image {
             pullPolicy = Immutables.ofNullable(pullPolicy);
@@ -681,7 +681,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.RUN)
             String user
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -700,7 +700,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.RUN)
             String user
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -719,7 +719,7 @@ public record JobSpec(
             @JsonProperty("default")
             @lombok.NonNull InheritPolicy default0,
             @lombok.NonNull InheritPolicy variables
-    ) implements ISpec {
+    ) implements Spec {
         private static final Inherit DEFAULT = Inherit.builder().build();
 
         public static class Builder {
@@ -756,7 +756,7 @@ public record JobSpec(
             Boolean artifacts,
             @Nullable
             Boolean optional
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -779,23 +779,23 @@ public record JobSpec(
     @Expandable(phase = ExpandPhase.NESTED)
     public record Parallel(
             List<ParallelMatrix> matrix
-    ) implements ISpec {
+    ) implements Spec {
 
         public Parallel {
             matrix = Immutables.of(matrix);
         }
 
-        public static List<Map<String, String>> expand(@Nullable Parallel parallel) {
+        public static List<Map<String, String>> cross(@Nullable Parallel parallel) {
             if (parallel == null) {
                 return List.of(Map.of());
             }
-            return parallel.expandMatrix();
+            return parallel.cross();
         }
 
-        public List<Map<String, String>> expandMatrix() {
+        public List<Map<String, String>> cross() {
             var list = new ArrayList<Map<String, String>>();
             for (var matrix : matrix()) {
-                expandMatrix(List.copyOf(matrix.entrySet()), 0, new LinkedHashMap<>(), list::add);
+                cross(List.copyOf(matrix.entrySet()), 0, new LinkedHashMap<>(), list::add);
             }
             if (list.isEmpty()) {
                 list.add(Map.of());
@@ -803,7 +803,7 @@ public record JobSpec(
             return List.copyOf(list);
         }
 
-        private static void expandMatrix(
+        private static void cross(
                 List<Map.Entry<String, List<String>>> dimensions,
                 int index,
                 LinkedHashMap<String, String> current,
@@ -822,7 +822,7 @@ public record JobSpec(
 
             for (var value : values) {
                 current.put(dimension.getKey(), value);
-                expandMatrix(dimensions, index + 1, current, consumer);
+                cross(dimensions, index + 1, current, consumer);
             }
             current.remove(dimension.getKey());
         }
@@ -847,7 +847,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.RUN)
             PeriodDuration expireIn
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -891,7 +891,7 @@ public record JobSpec(
             @Expandable(phase = ExpandPhase.RUN)
             String releasedAt,
             @Nullable ReleaseAssets assets
-    ) implements ISpec {
+    ) implements Spec {
 
         public Release {
             milestones = Immutables.ofNullable(milestones);
@@ -907,7 +907,7 @@ public record JobSpec(
             @lombok.NonNull
             @Singular
             List<ReleaseAssetLink> links
-    ) implements ISpec {
+    ) implements Spec {
 
         public ReleaseAssets {
             links = Immutables.of(links);
@@ -930,7 +930,7 @@ public record JobSpec(
             @Expandable(phase = ExpandPhase.RUN)
             String filepath,
             @Nullable ReleaseAssetLinkType linkType
-    ) implements ISpec {
+    ) implements Spec {
     }
 
     @Jacksonized
@@ -942,7 +942,7 @@ public record JobSpec(
             @lombok.NonNull Integer max,
             @lombok.NonNull List<RetryWhen> when,
             @lombok.NonNull List<Integer> exitCodes
-    ) implements ISpec {
+    ) implements Spec {
 
         public Retry {
             when = Immutables.of(when);
@@ -990,7 +990,7 @@ public record JobSpec(
             @Nullable List<Need> needs,
             @Nullable VariablesSpec<JobRuleVariable> variables,
             @Nullable Boolean interruptible
-    ) implements ISpec, IRule {
+    ) implements Spec, org.febit.libci.engine.model.Rule {
 
         public Rule {
             needs = Immutables.ofNullable(needs);
@@ -1033,7 +1033,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.PLAN)
             String token
-    ) implements ISpec {
+    ) implements Spec {
     }
 
     @Jacksonized
@@ -1048,7 +1048,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.PLAN)
             String version
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -1076,7 +1076,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.PLAN)
             String version
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -1108,7 +1108,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.PLAN)
             String field
-    ) implements ISpec {
+    ) implements Spec {
 
         public static class Builder {
 
@@ -1136,7 +1136,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.PLAN)
             String path
-    ) implements ISpec {
+    ) implements Spec {
     }
 
     @Expandable(phase = ExpandPhase.NESTED)
@@ -1156,7 +1156,7 @@ public record JobSpec(
             @Nullable List<String> entrypoint,
             @Expandable(phase = ExpandPhase.COMMAND)
             @Nullable List<String> command
-    ) implements ISpec {
+    ) implements Spec {
 
         public Service {
             alias = Immutables.ofNullable(alias);
@@ -1187,7 +1187,7 @@ public record JobSpec(
             @Nullable
             @Expandable(phase = ExpandPhase.COMMAND)
             Map<String, String> env
-    ) implements ISpec {
+    ) implements Spec {
 
         public Func {
             inputs = inputs == null ? null : Immutables.of(inputs);
@@ -1211,7 +1211,7 @@ public record JobSpec(
             @Nullable TriggerStrategy strategy,
             @Nullable TriggerForward forward,
             @lombok.NonNull Map<String, Object> inputs
-    ) implements ISpec {
+    ) implements Spec {
 
         public Trigger {
             include = Immutables.of(include);
@@ -1242,7 +1242,7 @@ public record JobSpec(
     public record TriggerForward(
             @Nullable Boolean yamlVariables,
             @Nullable Boolean pipelineVariables
-    ) implements ISpec {
+    ) implements Spec {
     }
 
     @Jacksonized
@@ -1273,7 +1273,7 @@ public record JobSpec(
             @Expandable(phase = ExpandPhase.RUN)
             String job,
             @lombok.NonNull Map<String, Object> inputs
-    ) implements ISpec {
+    ) implements Spec {
 
         public TriggerInclude {
             file = Immutables.ofNullable(file);

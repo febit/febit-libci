@@ -45,13 +45,12 @@ import org.febit.libci.engine.model.JobSpec.ReleaseAssetLinkType;
 import org.febit.libci.engine.model.JobSpec.ReleaseAssets;
 import org.febit.libci.engine.model.JobSpec.Retry;
 import org.febit.libci.engine.model.JobSpec.RetryWhen;
-import org.febit.libci.engine.model.JobSpec.Rule;
 import org.febit.libci.engine.model.JobSpec.Service;
 import org.febit.libci.engine.model.JobSpec.Trigger;
 import org.febit.libci.engine.model.JobSpec.TriggerInclude;
 import org.febit.libci.engine.model.JobSpec.TriggerStrategy;
 import org.febit.libci.engine.model.JobSpec.When;
-import org.febit.libci.engine.model.variable.IVariable;
+import org.febit.libci.engine.model.variable.Variable;
 import org.febit.libci.engine.util.SpecMapper;
 
 import java.io.Serializable;
@@ -118,14 +117,14 @@ class JobSpecRecordsTest {
     }
 
     @lombok.Builder
-    private static Rule rule(
+    private static JobSpec.Rule rule(
             RuleChangesSpec changes, RuleExistsSpec exists,
             When when, AllowFailure allowFailure) {
-        return new Rule(null, changes, exists, when, allowFailure,
+        return new JobSpec.Rule(null, changes, exists, when, allowFailure,
                 null, null, null);
     }
 
-    private static RuleBuilder ofBuilder(Rule src) {
+    private static RuleBuilder ofBuilder(JobSpec.Rule src) {
         return new RuleBuilder()
                 .changes(src.changes()).exists(src.exists())
                 .when(src.when()).allowFailure(src.allowFailure());
@@ -249,7 +248,7 @@ class JobSpecRecordsTest {
             AllowFailure allowFailure, Retry retry, IdTokens idTokens,
             List<String> beforeScript, List<String> script, List<String> afterScript,
             Hooks hooks, Boolean interruptible,
-            VariablesSpec<IVariable> variables) {
+            VariablesSpec<Variable> variables) {
         return new JobSpec(name, stage, image, services, tags, inherit,
                 timeout, when, allowFailure, retry, idTokens,
                 null, beforeScript, script, afterScript, null, hooks,
@@ -534,7 +533,7 @@ class JobSpecRecordsTest {
     @Nested
     class Rule_ {
 
-        final Rule base = Rule.builder().build();
+        final JobSpec.Rule base = JobSpec.Rule.builder().build();
 
         @Test
         void constructorNPE() {
@@ -546,7 +545,7 @@ class JobSpecRecordsTest {
 
         @Test
         void builderNPE() {
-            var b = Rule.builder();
+            var b = JobSpec.Rule.builder();
             assertThrowsNPE(() -> b.changes(null));
             assertThrowsNPE(() -> b.exists(null));
             assertThrowsNPE(() -> b.when(null));
@@ -575,16 +574,16 @@ class JobSpecRecordsTest {
 
         @Test
         void defaultsConstants() {
-            assertEquals(RuleChangesSpec.EMPTY, Rule.Defaults.CHANGES);
-            assertEquals(RuleExistsSpec.EMPTY, Rule.Defaults.EXISTS);
-            assertEquals(When.ON_SUCCESS, Rule.Defaults.WHEN);
-            assertEquals(AllowFailure.FALSE, Rule.Defaults.ALLOW_FAILURE);
-            assertTrue(Rule.Defaults.NEEDS.isEmpty());
+            assertEquals(RuleChangesSpec.EMPTY, JobSpec.Rule.Defaults.CHANGES);
+            assertEquals(RuleExistsSpec.EMPTY, JobSpec.Rule.Defaults.EXISTS);
+            assertEquals(When.ON_SUCCESS, JobSpec.Rule.Defaults.WHEN);
+            assertEquals(AllowFailure.FALSE, JobSpec.Rule.Defaults.ALLOW_FAILURE);
+            assertTrue(JobSpec.Rule.Defaults.NEEDS.isEmpty());
         }
 
         @Test
         void customValues() {
-            var r = Rule.builder()
+            var r = JobSpec.Rule.builder()
                     .if0("$CI_COMMIT_BRANCH == \"main\"")
                     .when(When.MANUAL)
                     .interruptible(true)
@@ -595,9 +594,9 @@ class JobSpecRecordsTest {
         }
 
         @Test
-        void implementsISpecAndIRule() {
-            assertInstanceOf(ISpec.class, base);
-            assertInstanceOf(IRule.class, base);
+        void implementsSpecAndRule() {
+            assertInstanceOf(org.febit.libci.engine.model.Spec.class, base);
+            assertInstanceOf(Rule.class, base);
         }
     }
 
@@ -785,9 +784,9 @@ class JobSpecRecordsTest {
         }
 
         @Test
-        void implementsISpec() {
+        void implementsSpec() {
             var ik = ImageKubernetes.builder().build();
-            assertInstanceOf(ISpec.class, ik);
+            assertInstanceOf(org.febit.libci.engine.model.Spec.class, ik);
         }
     }
 
@@ -833,8 +832,8 @@ class JobSpecRecordsTest {
         }
 
         @Test
-        void implementsISpec() {
-            assertInstanceOf(ISpec.class, base);
+        void implementsSpec() {
+            assertInstanceOf(org.febit.libci.engine.model.Spec.class, base);
         }
     }
 
@@ -898,8 +897,8 @@ class JobSpecRecordsTest {
         }
 
         @Test
-        void implementsISpec() {
-            assertInstanceOf(ISpec.class, base);
+        void implementsSpec() {
+            assertInstanceOf(org.febit.libci.engine.model.Spec.class, base);
         }
     }
 
@@ -908,7 +907,7 @@ class JobSpecRecordsTest {
 
         @Test
         void expandNull() {
-            var result = Parallel.expand(null);
+            var result = Parallel.cross(null);
             assertEquals(1, result.size());
             assertTrue(result.getFirst().isEmpty());
         }
@@ -918,7 +917,7 @@ class JobSpecRecordsTest {
             var p = Parallel.builder()
                     .matrix(List.of())
                     .build();
-            var result = p.expandMatrix();
+            var result = p.cross();
             assertEquals(1, result.size());
             assertTrue(result.getFirst().isEmpty());
         }
@@ -932,7 +931,7 @@ class JobSpecRecordsTest {
             var p = Parallel.builder()
                     .matrix(List.of(matrix))
                     .build();
-            var result = p.expandMatrix();
+            var result = p.cross();
             assertEquals(1, result.size());
             assertTrue(result.getFirst().isEmpty());
         }
@@ -945,7 +944,7 @@ class JobSpecRecordsTest {
             var p = Parallel.builder()
                     .matrix(List.of(matrix))
                     .build();
-            var result = p.expandMatrix();
+            var result = p.cross();
             assertEquals(4, result.size());
         }
     }

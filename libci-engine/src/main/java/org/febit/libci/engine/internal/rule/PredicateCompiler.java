@@ -15,13 +15,7 @@
  */
 package org.febit.libci.engine.internal.rule;
 
-import org.febit.libci.engine.internal.rule.ir.BiPredicate;
-import org.febit.libci.engine.internal.rule.ir.BiPredicateChain;
-import org.febit.libci.engine.internal.rule.ir.DirectValue;
-import org.febit.libci.engine.internal.rule.ir.IPredicate;
-import org.febit.libci.engine.internal.rule.ir.IValue;
-import org.febit.libci.engine.internal.rule.ir.NotEmptyPredicate;
-import org.febit.libci.engine.internal.rule.ir.VarValue;
+import org.febit.libci.engine.internal.rule.ir.*;
 import org.febit.libci.engine.internal.rule.parser.Operators;
 import org.febit.libci.engine.internal.rule.parser.Token;
 import org.febit.libci.engine.internal.rule.parser.TokenKind;
@@ -37,13 +31,13 @@ public class PredicateCompiler {
 
     private final TokenStream tokenStream;
 
-    public static IPredicate compile(String text) {
+    public static Predicate compile(String text) {
         var tokens = TokenStream.create(text);
         var parser = create(tokens);
         return parser.compile();
     }
 
-    private IPredicate compile() {
+    private Predicate compile() {
         var result = constructOrPredicate();
         if (tokenStream.peek().not(TokenKind.EOF)) {
             throw unexpectedToken(tokenStream.peek(), "expected EOF");
@@ -58,7 +52,7 @@ public class PredicateCompiler {
                 token.column());
     }
 
-    private IPredicate constructOrPredicate() {
+    private Predicate constructOrPredicate() {
         var chain = constructAndPredicate();
         for (; ; ) {
             switch (tokenStream.peek().kind()) {
@@ -77,7 +71,7 @@ public class PredicateCompiler {
         }
     }
 
-    private IPredicate constructAndPredicate() {
+    private Predicate constructAndPredicate() {
         var chain = constructBasicPredicate();
         for (; ; ) {
             switch (tokenStream.peek().kind()) {
@@ -96,7 +90,7 @@ public class PredicateCompiler {
         }
     }
 
-    private IPredicate constructBasicPredicate() {
+    private Predicate constructBasicPredicate() {
         return switch (tokenStream.peek().kind()) {
             case DIRECT_VALUE, VAR -> constructValuePredicate();
             case LPAREN -> constructParenPredicate();
@@ -105,7 +99,7 @@ public class PredicateCompiler {
         };
     }
 
-    private IPredicate constructParenPredicate() {
+    private Predicate constructParenPredicate() {
         var open = tokenStream.take();
         if (open.not(TokenKind.LPAREN)) {
             throw unexpectedToken(open, "expected (");
@@ -120,7 +114,7 @@ public class PredicateCompiler {
         return result;
     }
 
-    private IPredicate constructValuePredicate() {
+    private Predicate constructValuePredicate() {
         var left = constructValue();
         return switch (tokenStream.peek().kind()) {
             case AND, OR, RPAREN, EOF -> new NotEmptyPredicate(left);
@@ -133,7 +127,7 @@ public class PredicateCompiler {
         };
     }
 
-    private IPredicate binary(Token token, IValue left, IValue right) {
+    private Predicate binary(Token token, Value left, Value right) {
         BiPredicate.Operator op = switch (token.kind()) {
             case EQ -> Operators::isEquals;
             case NOT_EQ -> Operators::isNotEquals;
@@ -145,7 +139,7 @@ public class PredicateCompiler {
         return new BiPredicate(token, left, right, op);
     }
 
-    private IValue constructValue() {
+    private Value constructValue() {
         var token = tokenStream.take();
         return switch (token.kind()) {
             case DIRECT_VALUE -> new DirectValue(token);

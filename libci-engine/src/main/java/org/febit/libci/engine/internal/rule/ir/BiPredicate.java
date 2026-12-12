@@ -25,10 +25,10 @@ import java.io.Serializable;
 
 public record BiPredicate(
         Token token,
-        IValue left,
-        IValue right,
+        Value left,
+        Value right,
         Operator operator
-) implements IPredicate {
+) implements Predicate {
 
     @Override
     public boolean eval(Context context) {

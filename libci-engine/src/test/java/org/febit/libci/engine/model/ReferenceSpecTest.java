@@ -53,10 +53,10 @@ class ReferenceSpecTest {
     }
 
     @Test
-    void implementsISpec() {
+    void implementsSpec() {
         var pos = DocPosition.of(1, 1);
         var spec = ReferenceSpec.of(List.of("job"), null, pos);
-        assertInstanceOf(ISpec.class, spec);
+        assertInstanceOf(Spec.class, spec);
     }
 
     @Nested

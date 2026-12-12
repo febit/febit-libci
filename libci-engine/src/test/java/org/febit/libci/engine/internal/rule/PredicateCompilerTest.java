@@ -24,7 +24,7 @@ import org.febit.libci.engine.internal.rule.ir.NotEmptyPredicate;
 import org.febit.libci.engine.internal.rule.ir.VarValue;
 import org.febit.libci.engine.internal.rule.parser.RegexUtils;
 import org.febit.libci.engine.rule.RuleFormatException;
-import org.febit.libci.engine.var.VarDefinedPhase;
+import org.febit.libci.engine.var.VarOrigin;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
 import java.util.regex.Pattern;
@@ -117,7 +117,7 @@ class PredicateCompilerTest {
 
     private Context evalContext() {
         var vars = VarsHeapImpl.create();
-        var view = vars.withPhase(VarDefinedPhase.PREDEFINED_SYS);
+        var view = vars.withOrigin(VarOrigin.PREDEFINED_SYS);
         view.direct("EMPTY", "");
         view.direct("A", "a");
         view.direct("B", "b");

@@ -48,7 +48,7 @@ public record RuleChangesSpec(
         @Nullable
         @Expandable(phase = ExpandPhase.RUN)
         String compareTo
-) implements ISpec {
+) implements Spec {
 
     public RuleChangesSpec {
         paths = Immutables.of(paths);

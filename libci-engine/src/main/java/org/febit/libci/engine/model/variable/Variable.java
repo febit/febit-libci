@@ -17,14 +17,14 @@ package org.febit.libci.engine.model.variable;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import org.febit.libci.engine.model.ISpec;
+import org.febit.libci.engine.model.Spec;
 import org.febit.libci.engine.var.VarMeta;
 
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public interface IVariable extends ISpec {
+public interface Variable extends Spec {
 
     String value();
 

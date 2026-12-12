@@ -79,13 +79,13 @@ public class VarsHeapImpl implements VarSupplier, VarsHeap<VarsHeapImpl> {
     }
 
     @Override
-    public PhaseView<VarsHeapImpl> withPhase(VarDefinedPhase phase) {
-        return new PhaseViewImpl<>(this, phase);
+    public OriginView<VarsHeapImpl> withOrigin(VarOrigin origin) {
+        return new OriginViewImpl<>(this, origin);
     }
 
     @Override
     public VarsHeapImpl set(
-            VarDefinedPhase phase,
+            VarOrigin origin,
             String name,
             @Nullable String pattern,
             @Nullable String expanded,
@@ -95,7 +95,7 @@ public class VarsHeapImpl implements VarSupplier, VarsHeap<VarsHeapImpl> {
             throw new IllegalStateException("Cannot modify a sealed VarsHeap");
         }
         var prev = table.get(name);
-        if (prev != null && !phase.canOverride(prev.phase())) {
+        if (prev != null && !origin.canOverride(prev.origin())) {
             return this;
         }
         if (expanded == null) {
@@ -103,7 +103,7 @@ public class VarsHeapImpl implements VarSupplier, VarsHeap<VarsHeapImpl> {
             return this;
         }
         var entry = Entry.builder()
-                .phase(phase)
+                .origin(origin)
                 .name(name)
                 .pattern(pattern)
                 .expanded(expanded)

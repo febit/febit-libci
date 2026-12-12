@@ -16,20 +16,20 @@
 package org.febit.libci.engine.predefined;
 
 import org.febit.libci.engine.var.IDefined;
-import org.febit.libci.engine.var.VarDefinedPhase;
+import org.febit.libci.engine.var.VarOrigin;
 
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
 
-import static org.febit.libci.engine.var.VarDefinedPhase.DEFINED_WORKFLOW;
-import static org.febit.libci.engine.var.VarDefinedPhase.LIBCI_CONST;
-import static org.febit.libci.engine.var.VarDefinedPhase.PERSISTED_JOB;
-import static org.febit.libci.engine.var.VarDefinedPhase.PERSISTED_PIPELINE;
-import static org.febit.libci.engine.var.VarDefinedPhase.PREDEFINED_JOB;
-import static org.febit.libci.engine.var.VarDefinedPhase.PREDEFINED_SCM;
-import static org.febit.libci.engine.var.VarDefinedPhase.PREDEFINED_SYS;
-import static org.febit.libci.engine.var.VarDefinedPhase.RUNTIME_ENV;
-import static org.febit.libci.engine.var.VarDefinedPhase.UNDEFINED;
+import static org.febit.libci.engine.var.VarOrigin.DEFINED_WORKFLOW;
+import static org.febit.libci.engine.var.VarOrigin.LIBCI_CONST;
+import static org.febit.libci.engine.var.VarOrigin.PERSISTED_JOB;
+import static org.febit.libci.engine.var.VarOrigin.PERSISTED_PIPELINE;
+import static org.febit.libci.engine.var.VarOrigin.PREDEFINED_JOB;
+import static org.febit.libci.engine.var.VarOrigin.PREDEFINED_SCM;
+import static org.febit.libci.engine.var.VarOrigin.PREDEFINED_SYS;
+import static org.febit.libci.engine.var.VarOrigin.RUNTIME_ENV;
+import static org.febit.libci.engine.var.VarOrigin.UNDEFINED;
 
 /**
  * <a href="https://docs.gitlab.com/ci/variables/predefined_variables/">predefined_variables</a>
@@ -189,5 +189,5 @@ public enum Predefined implements IDefined {
     ;
 
     @lombok.Getter
-    private final VarDefinedPhase phase;
+    private final VarOrigin origin;
 }

@@ -184,13 +184,13 @@ class ArtifactsSpecTest {
         }
 
         @Test
-        void implementsIReport() {
+        void implementsReport() {
             var report = ArtifactsSpec.CoverageReport.builder()
                     .coverageFormat(ArtifactsSpec.CoverageReport.Format.COBERTURA)
                     .path("target/coverage.xml")
                     .build();
-            assertInstanceOf(ArtifactsSpec.IReport.class, report);
-            assertInstanceOf(ISpec.class, report);
+            assertInstanceOf(ArtifactsSpec.Report.class, report);
+            assertInstanceOf(Spec.class, report);
         }
     }
 
@@ -262,9 +262,9 @@ class ArtifactsSpecTest {
         }
 
         @Test
-        void implementsISpec() {
+        void implementsSpec() {
             var spec = ArtifactsSpec.builder().build();
-            assertInstanceOf(ISpec.class, spec);
+            assertInstanceOf(Spec.class, spec);
         }
     }
 

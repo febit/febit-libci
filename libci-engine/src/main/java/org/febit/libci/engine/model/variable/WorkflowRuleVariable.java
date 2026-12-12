@@ -27,7 +27,7 @@ import lombok.extern.jackson.Jacksonized;
 )
 public record WorkflowRuleVariable(
         @lombok.NonNull String value
-) implements IVariable {
+) implements Variable {
 
     @JsonValueInstantiator(VariableValueInstantiator.class)
     public static class Builder implements IBuilder<Builder> {

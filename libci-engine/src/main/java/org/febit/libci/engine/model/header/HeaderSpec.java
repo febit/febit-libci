@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import org.febit.libci.engine.internal.var.InputFormat;
-import org.febit.libci.engine.model.ISpec;
+import org.febit.libci.engine.model.Spec;
 import org.febit.libci.engine.util.Immutables;
 
 import lombok.AccessLevel;
@@ -43,7 +43,7 @@ public record HeaderSpec(
 
         @Nullable
         Spec spec
-) implements ISpec {
+) implements Spec {
 
     @Jacksonized
     @lombok.Builder(
@@ -52,7 +52,7 @@ public record HeaderSpec(
     public record Spec(
             @Singular(ignoreNullCollections = true)
             Map<String, Input> inputs
-    ) implements ISpec {
+    ) implements org.febit.libci.engine.model.Spec {
 
         public Spec {
             inputs = Immutables.of(inputs);
@@ -98,7 +98,7 @@ public record HeaderSpec(
             @Nullable List<String> options,
             @JsonProperty("default")
             @Nullable Object default0
-    ) implements ISpec {
+    ) implements org.febit.libci.engine.model.Spec {
 
         public Input {
             options = Immutables.ofNullable(options);

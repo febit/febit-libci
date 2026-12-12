@@ -57,7 +57,7 @@ public record DefaultSpec(
         @lombok.NonNull PeriodDuration timeout,
         @Nullable ArtifactsSpec artifacts,
         @Nullable Cache cache
-) implements ISpec {
+) implements Spec {
     public DefaultSpec {
         afterScript = Immutables.of(afterScript);
         beforeScript = Immutables.of(beforeScript);
