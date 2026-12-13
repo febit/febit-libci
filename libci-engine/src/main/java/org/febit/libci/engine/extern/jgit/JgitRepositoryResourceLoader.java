@@ -22,9 +22,13 @@ import org.eclipse.jgit.transport.SshTransport;
 import org.eclipse.jgit.transport.Transport;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 
+import org.febit.libci.engine.exception.MalformedDeclarationException.Kind;
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.extern.jgit.sshd.EncodedKey;
 import org.febit.libci.engine.extern.jgit.sshd.ServerKeyDatabases;
 import org.febit.libci.engine.extern.jgit.sshd.StaticSshdSessionFactory;
+import org.febit.libci.engine.resource.ComponentResource;
+import org.febit.libci.engine.resource.ComponentUri;
 import org.febit.libci.engine.resource.PathResource;
 import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.resource.loader.PathResourceLoader;
@@ -62,25 +66,35 @@ public class JgitRepositoryResourceLoader implements PathResourceLoader, AutoClo
 
     @Override
     public Optional<PathSource> source(PathResource resource) {
-        if (!(resource instanceof ProjectResource project)) {
-            return Optional.empty();
-        }
-        return source(project);
+        return switch (resource) {
+            case ProjectResource project -> source(null, project.project(), project.ref());
+            case ComponentResource component -> source(component.uri());
+            default -> Optional.empty();
+        };
     }
 
-    public Optional<PathSource> source(ProjectResource resource) {
-        var project = resource.project();
-        var ref = resource.ref();
-        var key = new CacheKey(project, nvl(ref, DEFAULT_BRANCH));
+    private Optional<PathSource> source(ComponentUri uri) {
+        return source(uri.fqdn(), uri.project(), uri.ref());
+    }
+
+    private Optional<PathSource> source(@Nullable String fqdn, String project, @Nullable String ref) {
+        var key = new CacheKey(fqdn, project, nvl(ref, DEFAULT_BRANCH));
         return Optional.of(
                 fetched.computeIfAbsent(key, this::fetch)
         );
     }
 
     private JgitRepositorySource fetch(CacheKey key) {
+        var fqdn = key.fqdn();
         var project = key.project();
         var ref = key.ref();
-        var repoUrl = repoUrlResolver.resolve(project, ref);
+        if (ComponentUri.LATEST_REF.equals(ref)) {
+            throw ProvisionalException.malformedDeclaration(
+                    "Component '~latest' requires a release lookup: " + fqdn + "/" + project,
+                    Kind.INCLUDE, null)
+                    .seal();
+        }
+        var repoUrl = repoUrlResolver.resolve(fqdn, project, ref);
         try {
             var repo = JgitRepoUtils.fetchToMemory(repoUrl, ref,
                     fetch -> fetch.setDepth(1)
@@ -129,10 +143,27 @@ public class JgitRepositoryResourceLoader implements PathResourceLoader, AutoClo
 
     @FunctionalInterface
     public interface RepoUrlResolver {
+
+        /**
+         * @param project the full project path, including group segments
+         * @param ref the ref to fetch
+         * @return the repository URL
+         */
         String resolve(String project, String ref);
+
+        /**
+         * @param fqdn the server FQDN, or null when the project is on the configured server
+         * @param project the full project path, including group segments
+         * @param ref the ref to fetch
+         * @return the repository URL
+         */
+        default String resolve(@Nullable String fqdn, String project, String ref) {
+            return resolve(project, ref);
+        }
     }
 
     private record CacheKey(
+            @Nullable String fqdn,
             String project,
             String ref
     ) {

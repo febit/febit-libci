@@ -15,6 +15,7 @@
  */
 package org.febit.libci.engine.resource;
 
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.model.IncludeSpec;
 
 import lombok.With;
@@ -25,24 +26,29 @@ import org.jspecify.annotations.Nullable;
         toBuilder = true
 )
 public record ComponentResource(
-        @lombok.NonNull String uri,
+        @lombok.NonNull ComponentUri uri,
+        @With @lombok.NonNull String path,
         @With @Nullable IncludeSpec include
-) implements Resource {
+) implements PathResource {
+
+    private static final String TEMPLATE_PATH = "templates/%s/template.yml";
 
     private static final SourceId SOURCE_ID = SourceId.ofGeneric(IncludeSpec.Kind.COMPONENT);
 
     @Override
     public ResourceId id() {
-        return ResourceId.ofGeneric(SOURCE_ID, uri);
+        return ResourceId.ofGeneric(SOURCE_ID, uri.toString());
     }
 
-    public static ComponentResource from(IncludeSpec include) {
-        var uri = include.component();
-        if (uri == null) {
+    public static ComponentResource from(IncludeSpec include) throws ProvisionalException {
+        var raw = include.component();
+        if (raw == null) {
             throw new IllegalArgumentException("Invalid include: 'component' is required.");
         }
+        var uri = ComponentUri.parse(raw);
         return ComponentResource.builder()
                 .uri(uri)
+                .path(TEMPLATE_PATH.formatted(uri.name()))
                 .include(include)
                 .build();
     }

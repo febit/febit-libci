@@ -16,70 +16,98 @@
 package org.febit.libci.engine.resource;
 
 import org.junit.jupiter.api.Test;
+import org.tabletest.junit.TableTest;
 
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.model.IncludeSpec;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ComponentResourceTest {
 
+    private static final String ADDRESS = "gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0";
+
     @Test
-    void id() {
+    void parsesAddress() throws Exception {
+        var uri = ComponentUri.parse(ADDRESS);
+
+        assertEquals("gitlab.example.com", uri.fqdn());
+        assertEquals("my-group/cicd-components", uri.project());
+        assertEquals("helm-deploy", uri.name());
+        assertEquals("1.0.0", uri.ref());
+        assertEquals(ADDRESS, uri.toString());
+    }
+
+    @Test
+    void parsesAddressWithoutGroup() throws Exception {
+        var uri = ComponentUri.parse("gitlab.example.com/cicd-components/helm-deploy@1.0.0");
+
+        assertEquals("cicd-components", uri.project());
+    }
+
+    @Test
+    void parsesAddressWithPortInFqdn() throws Exception {
+        var address = "gitlab.example.com:8443/my-group/cicd-components/helm-deploy@1.0.0";
+        var uri = ComponentUri.parse(address);
+
+        assertEquals("gitlab.example.com:8443", uri.fqdn());
+        assertEquals("my-group/cicd-components", uri.project());
+        assertEquals("helm-deploy", uri.name());
+        assertEquals(address, uri.toString());
+    }
+
+    @Test
+    void parsesLatestRef() throws Exception {
+        var uri = ComponentUri.parse("gitlab.example.com/my-group/cicd-components/helm-deploy@~latest");
+
+        assertEquals("~latest", uri.ref());
+    }
+
+    @TableTest("""
+            address
+            gitlab.example.com/cicd-components/helm-deploy
+            gitlab.example.com//cicd-components/helm-deploy@1.0.0
+            gitlab.example.com/my-group/../helm-deploy@1.0.0
+            gitlab.example.com/my-group/cicd-components/helm-deploy@
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0@2.0
+            ''
+            """)
+    void rejectsMalformedAddress(String address) {
+        assertThrows(ProvisionalException.class, () -> ComponentUri.parse(address));
+    }
+
+    @Test
+    void id() throws Exception {
         var resource = ComponentResource.builder()
-                .uri("my-component/path")
+                .uri(ComponentUri.parse(ADDRESS))
+                .path("templates/helm-deploy/template.yml")
                 .build();
-        assertNotNull(resource.id());
         var impl = (ResourceId.GenericImpl) resource.id();
-        assertEquals("my-component/path", impl.key());
+
+        assertEquals(ADDRESS, impl.key());
     }
 
     @Test
-    void builder() {
-        var include = IncludeSpec.builder()
-                .component("my-component/path")
-                .build();
-        var resource = ComponentResource.builder()
-                .uri("my-component/path")
-                .include(include)
-                .build();
-        assertEquals("my-component/path", resource.uri());
-        assertEquals(include, resource.include());
-    }
-
-    @Test
-    void withInclude() {
-        var resource = ComponentResource.builder()
-                .uri("my-component/path")
-                .build();
-        var newInclude = IncludeSpec.builder().component("other").build();
-        var updated = resource.withInclude(newInclude);
-        assertEquals("my-component/path", updated.uri());
-        assertEquals(newInclude, updated.include());
-    }
-
-    @Test
-    void fromWithValidInclude() {
-        var include = IncludeSpec.builder()
-                .component("my-component/path")
-                .build();
+    void fromWithValidInclude() throws Exception {
+        var include = IncludeSpec.builder().component(ADDRESS).build();
         var resource = ComponentResource.from(include);
-        assertEquals("my-component/path", resource.uri());
+
+        assertEquals(ADDRESS, resource.uri().toString());
+        assertEquals("templates/helm-deploy/template.yml", resource.path());
         assertEquals(include, resource.include());
     }
 
     @Test
     void fromWithNullComponent() {
         var include = IncludeSpec.builder().build();
-        assertThrows(IllegalArgumentException.class,
-                () -> ComponentResource.from(include));
+
+        assertThrows(IllegalArgumentException.class, () -> ComponentResource.from(include));
     }
 
     @Test
-    void fromWithEmptyComponent() {
-        var include = IncludeSpec.builder()
-                .component("")
-                .build();
-        var resource = ComponentResource.from(include);
-        assertEquals("", resource.uri());
+    void withPath() throws Exception {
+        var resource = ComponentResource.from(IncludeSpec.builder().component(ADDRESS).build());
+
+        assertEquals("other.yml", resource.withPath("other.yml").path());
     }
 }

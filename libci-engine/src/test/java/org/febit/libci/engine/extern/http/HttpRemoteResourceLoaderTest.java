@@ -26,6 +26,7 @@ import org.febit.libci.engine.exception.IntegrityMismatchException;
 import org.febit.libci.engine.exception.MalformedDeclarationException;
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.resource.ComponentResource;
+import org.febit.libci.engine.resource.ComponentUri;
 import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.loader.HttpRemoteResourceLoader;
@@ -322,7 +323,11 @@ class HttpRemoteResourceLoaderTest {
 
     @Test
     void ignoresOtherResources() throws Exception {
-        var other = ComponentResource.builder().uri("some-component").build();
+        var other = ComponentResource.builder()
+                .uri(ComponentUri.parse(
+                        "gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0"))
+                .path("templates/helm-deploy/template.yml")
+                .build();
 
         assertTrue(loader().tryOpen(other).isEmpty());
     }

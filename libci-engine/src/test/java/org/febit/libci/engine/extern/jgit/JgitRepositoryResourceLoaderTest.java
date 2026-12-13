@@ -17,6 +17,9 @@ package org.febit.libci.engine.extern.jgit;
 
 import org.junit.jupiter.api.Test;
 
+import org.febit.libci.engine.exception.MalformedDeclarationException;
+import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.resource.ComponentResource;
 import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.test.jgit.JgitTestSshServer;
 import org.febit.libci.engine.test.jgit.JgitTestUtils;
@@ -25,8 +28,24 @@ import java.io.StringWriter;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class JgitRepositoryResourceLoaderTest {
+
+    @Test
+    void rejectsLatestRefWhenFetching() throws Exception {
+        var resource = ComponentResource.from(
+                IncludeSpec.component(
+                        "gitlab.example.com/my-group/cicd-components/helm-deploy@~latest")
+                        .build()
+        );
+        try (var loader = JgitRepositoryResourceLoader.builder()
+                .repoUrlResolver((project, ref) -> "unused")
+                .build()
+        ) {
+            assertThrows(MalformedDeclarationException.class, () -> loader.tryOpen(resource));
+        }
+    }
 
     @Test
     void tryOpenWithSshPrivateKey() throws Exception {

@@ -16,7 +16,6 @@
 package org.febit.libci.engine.resource.loader;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.resource.ComponentResource;
 import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceLoader;
@@ -29,8 +28,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * Rejects {@link TemplateResource}, {@link RemoteResource} and {@link ComponentResource} used as
- * a refer with {@code MisusedResourceException} instead of an empty stream.
+ * Rejects {@link TemplateResource} and {@link RemoteResource} used as a refer with
+ * {@code MisusedResourceException} instead of an empty stream.
  */
 @RequiredArgsConstructor
 public final class MisusedReferRejectingResourceLoader implements ResourceLoader {
@@ -46,7 +45,6 @@ public final class MisusedReferRejectingResourceLoader implements ResourceLoader
         return switch (refer) {
             case TemplateResource r -> throw ProvisionalException.misusedRefer(r, "Template", r.id());
             case RemoteResource r -> throw ProvisionalException.misusedRefer(r, "Remote", r.id());
-            case ComponentResource r -> throw ProvisionalException.misusedRefer(r, "Component", r.id());
             default -> Stream.empty();
         };
     }
