@@ -15,12 +15,12 @@
  */
 package org.febit.libci.engine.resource.source;
 
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.resource.GenericPathResource;
 import org.febit.libci.engine.resource.SourceId;
+import org.febit.libci.engine.util.Resolution;
 
-import java.io.IOException;
 import java.io.Reader;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface PathSource {
@@ -29,7 +29,7 @@ public interface PathSource {
 
     Stream<String> expand(String pattern);
 
-    Optional<Reader> tryOpen(String path) throws IOException;
+    Resolution<Reader> tryOpen(String path) throws ProvisionalException;
 
     default GenericPathResource resource(String path) {
         return new GenericPathResource(this, path, null);

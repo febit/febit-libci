@@ -25,8 +25,10 @@ import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.exception.UnavailableResourceException;
 import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.TemplateResource;
+import org.febit.libci.engine.util.Resolution;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.HashMap;
@@ -103,34 +105,35 @@ class TemplateResourceLoaderTest {
     }
 
     @Test
-    void failsWhenTemplateMissing() {
-        var provisional = assertThrows(ProvisionalException.class,
-                () -> TemplateResourceLoader.create(Map.of()).tryOpen(template("missing.yml")));
+    void reportsMissingWhenTemplateMissing() throws Exception {
+        var resolution = TemplateResourceLoader.create(Map.of()).tryOpen(template("missing.yml"));
 
-        var ex = assertInstanceOf(UnavailableResourceException.class, provisional.seal());
-        assertTrue(ex.getMessage().contains("Template not found: missing.yml"));
+        assertInstanceOf(Resolution.Missing.class, resolution);
     }
 
     @Test
-    void propagatesResolverFailure() {
+    void convertsResolverFailureToProvisional() {
         var loader = TemplateResourceLoader.of(name -> {
             throw new IOException("source down");
         });
 
-        assertThrows(IOException.class, () -> loader.tryOpen(template("common.yml")));
+        var provisional = assertThrows(ProvisionalException.class,
+                () -> loader.tryOpen(template("common.yml")));
+        assertInstanceOf(UnavailableResourceException.class, provisional.seal());
     }
 
     @Test
     void ignoresOtherResources() throws Exception {
         var other = RemoteResource.builder().url("https://example.com/ci.yml").build();
 
-        assertTrue(TemplateResourceLoader.create(Map.of()).tryOpen(other).isEmpty());
+        assertInstanceOf(Resolution.Unsupported.class,
+                TemplateResourceLoader.create(Map.of()).tryOpen(other));
     }
 
     @Test
     void doesNotExpandReferences() {
-        assertTrue(TemplateResourceLoader.create(Map.of())
-                .expand(template("common.yml"), "*").findAny().isEmpty());
+        assertInstanceOf(Resolution.Unsupported.class,
+                TemplateResourceLoader.create(Map.of()).expand(template("common.yml"), "*"));
     }
 
     @Test
@@ -161,7 +164,9 @@ class TemplateResourceLoaderTest {
     }
 
     private static String open(TemplateResourceLoader loader, TemplateResource resource) throws Exception {
-        try (var reader = loader.tryOpen(resource).orElseThrow()) {
+        var resolution = loader.tryOpen(resource);
+        var ready = assertInstanceOf(Resolution.Ready.class, resolution);
+        try (Reader reader = (Reader) ready.value()) {
             var writer = new StringWriter();
             reader.transferTo(writer);
             return writer.toString().strip();

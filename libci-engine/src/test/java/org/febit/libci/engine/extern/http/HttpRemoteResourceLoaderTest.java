@@ -25,13 +25,16 @@ import org.febit.libci.engine.DocumentLoader;
 import org.febit.libci.engine.exception.IntegrityMismatchException;
 import org.febit.libci.engine.exception.MalformedDeclarationException;
 import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.exception.UnavailableResourceException;
 import org.febit.libci.engine.resource.ComponentResource;
 import org.febit.libci.engine.resource.ComponentUri;
 import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.loader.HttpRemoteResourceLoader;
+import org.febit.libci.engine.util.Resolution;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.io.StringWriter;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -186,8 +189,9 @@ class HttpRemoteResourceLoaderTest {
 
     @Test
     void failsOnNotFound() {
-        assertThrows(IOException.class,
+        var provisional = assertThrows(ProvisionalException.class,
                 () -> loader().tryOpen(resource("/missing")));
+        assertInstanceOf(UnavailableResourceException.class, provisional.seal());
     }
 
     @Test
@@ -197,8 +201,9 @@ class HttpRemoteResourceLoaderTest {
                 .maxContentLength(4)
                 .build());
 
-        assertThrows(IOException.class,
+        var provisional = assertThrows(ProvisionalException.class,
                 () -> loader.tryOpen(resource("/large")));
+        assertInstanceOf(UnavailableResourceException.class, provisional.seal());
     }
 
     @Test
@@ -282,8 +287,9 @@ class HttpRemoteResourceLoaderTest {
 
     @Test
     void doesNotFollowRedirectByDefault() {
-        assertThrows(IOException.class,
+        var provisional = assertThrows(ProvisionalException.class,
                 () -> loader().tryOpen(resource("/redirect")));
+        assertInstanceOf(UnavailableResourceException.class, provisional.seal());
     }
 
     @Test
@@ -301,7 +307,9 @@ class HttpRemoteResourceLoaderTest {
                 .requestTimeout(Duration.ofMillis(50))
                 .build());
 
-        assertThrows(IOException.class, () -> loader.tryOpen(resource("/slow")));
+        var provisional = assertThrows(ProvisionalException.class,
+                () -> loader.tryOpen(resource("/slow")));
+        assertInstanceOf(UnavailableResourceException.class, provisional.seal());
     }
 
     @Test
@@ -329,12 +337,12 @@ class HttpRemoteResourceLoaderTest {
                 .path("templates/helm-deploy/template.yml")
                 .build();
 
-        assertTrue(loader().tryOpen(other).isEmpty());
+        assertInstanceOf(Resolution.Unsupported.class, loader().tryOpen(other));
     }
 
     @Test
     void doesNotExpandReferences() {
-        assertTrue(loader().expand(resource("/ci.yml"), "*").findAny().isEmpty());
+        assertInstanceOf(Resolution.Unsupported.class, loader().expand(resource("/ci.yml"), "*"));
     }
 
     @Test
@@ -358,7 +366,9 @@ class HttpRemoteResourceLoaderTest {
     }
 
     private static String open(HttpRemoteResourceLoader loader, Resource resource) throws Exception {
-        try (var reader = loader.tryOpen(resource).orElseThrow()) {
+        var resolution = loader.tryOpen(resource);
+        var ready = assertInstanceOf(Resolution.Ready.class, resolution);
+        try (var reader = (Reader) ready.value()) {
             var writer = new StringWriter();
             reader.transferTo(writer);
             return writer.toString().strip();

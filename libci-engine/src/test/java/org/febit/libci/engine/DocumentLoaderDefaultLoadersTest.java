@@ -17,6 +17,7 @@ package org.febit.libci.engine;
 
 import org.junit.jupiter.api.Test;
 
+import org.febit.libci.engine.exception.UnavailableResourceException;
 import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
 import org.febit.libci.engine.resource.source.FileSystemSource;
 
@@ -54,11 +55,12 @@ class DocumentLoaderDefaultLoadersTest {
 
     @Test
     void disabledDefaultsLeaveNoLoader() {
-        var doc = DocumentLoader.loader()
-                .entry(source.resource("blank.yml"))
-                .withDefaultResourceLoaders(false)
-                .load();
+        var ex = assertThrows(UnavailableResourceException.class,
+                () -> DocumentLoader.loader()
+                        .entry(source.resource("blank.yml"))
+                        .withDefaultResourceLoaders(false)
+                        .load());
 
-        assertTrue(doc.inlined().isEmpty());
+        assertTrue(ex.getMessage().contains("No resource loader supports resource"));
     }
 }

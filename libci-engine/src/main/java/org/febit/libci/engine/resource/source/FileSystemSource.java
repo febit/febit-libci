@@ -15,18 +15,20 @@
  */
 package org.febit.libci.engine.resource.source;
 
-import org.febit.lang.Unchecked;
-
+import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.resource.ResourceId;
 import org.febit.libci.engine.resource.SourceId;
 import org.febit.libci.engine.resource.support.PathMapping;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
+
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -71,26 +73,38 @@ public record FileSystemSource(
     }
 
     @Override
-    public Optional<Reader> tryOpen(String path) {
-        return mapping.map(path)
-                .flatMap(this::findFile)
-                .map(Unchecked.func1(this::open));
+    public Resolution<Reader> tryOpen(String path) throws ProvisionalException {
+        return switch (mapping.map(path)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.missing();
+            case Resolution.Ready<String> ready -> openMapped(path, ready.value());
+        };
+    }
+
+    private Resolution<Reader> openMapped(String path, String mapped) throws ProvisionalException {
+        var file = findFile(mapped);
+        if (file == null) {
+            return Resolution.missing();
+        }
+        try {
+            return Resolution.of(open(file));
+        } catch (IOException e) {
+            throw ProvisionalException.resourceOpenFailed(e, ResourceId.ofGeneric(id(), path));
+        }
     }
 
     private Reader open(Path path) throws IOException {
         return Files.newBufferedReader(path, StandardCharsets.UTF_8);
     }
 
-    private Optional<Path> findFile(String path) {
+    @Nullable
+    private Path findFile(String path) {
         var normalized = PathSpecUtils.normalize(path);
         if (normalized == null) {
-            return Optional.empty();
+            return null;
         }
 
         var file = baseDir.resolve(normalized);
-        if (!Files.isRegularFile(file)) {
-            return Optional.empty();
-        }
-        return Optional.of(file);
+        return Files.isRegularFile(file) ? file : null;
     }
 }

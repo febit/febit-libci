@@ -19,25 +19,24 @@ import hudson.FilePath;
 import hudson.Util;
 import hudson.remoting.VirtualChannel;
 import jenkins.agents.ControllerToAgentFileCallable;
-import org.febit.lang.UncheckedException;
 
+import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.resource.ResourceId;
 import org.febit.libci.engine.resource.SourceId;
 import org.febit.libci.engine.resource.source.PathSource;
 import org.febit.libci.engine.resource.support.PathMapping;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
 
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Serial;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -65,16 +64,8 @@ public record JenkinsFilePathSource(
         );
     }
 
-    private Reader open(String path) {
-        InputStream input;
-        try {
-            input = basedir.child(path).read();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new UncheckedException(e);
-        }
+    private Reader open(String path) throws IOException, InterruptedException {
+        var input = basedir.child(path).read();
         return new InputStreamReader(input, StandardCharsets.UTF_8);
     }
 
@@ -84,9 +75,24 @@ public record JenkinsFilePathSource(
     }
 
     @Override
-    public Optional<Reader> tryOpen(String path) {
-        return mapping.map(path)
-                .map(this::open);
+    public Resolution<Reader> tryOpen(String path) throws ProvisionalException {
+        return switch (mapping.map(path)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.missing();
+            case Resolution.Ready<String> ready -> openMapped(path, ready.value());
+        };
+    }
+
+    private Resolution<Reader> openMapped(String path, String mapped) throws ProvisionalException {
+        var resourceId = ResourceId.ofGeneric(id(), path);
+        try {
+            return Resolution.of(open(mapped));
+        } catch (IOException e) {
+            throw ProvisionalException.resourceOpenFailed(e, resourceId);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw ProvisionalException.resourceOpenFailed(e, resourceId);
+        }
     }
 
     private record ListFiles(

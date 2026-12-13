@@ -17,6 +17,11 @@ package org.febit.libci.engine.resource.source;
 
 import org.junit.jupiter.api.Test;
 
+import org.febit.libci.engine.exception.MalformedDeclarationException;
+import org.febit.libci.engine.exception.MalformedDeclarationException.Kind;
+import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.util.Resolution;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -30,24 +35,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ArchiveSourceTest {
 
+    private static <T> T readyValue(Resolution<T> resolution) {
+        return switch (resolution) {
+            case Resolution.Ready<T> ready -> ready.value();
+            case Resolution.Missing<?> ignored -> fail("expected a ready resolution");
+            case Resolution.Unsupported<?> ignored -> fail("unexpected unsupported resolution");
+        };
+    }
+
     private byte[] createZipWithContent() throws IOException {
         var baos = new ByteArrayOutputStream();
         try (var zos = new ZipOutputStream(baos)) {
-            // YAML file (.yml)
             zos.putNextEntry(new ZipEntry("profiles/production.yml"));
             zos.write("name: production-profile\nstage: deploy\n".getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
 
-            // YAML file (.yaml)
             zos.putNextEntry(new ZipEntry("includes/base.yaml"));
             zos.write("include:\n  - local: child.yml\n".getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
 
-            // Directory entry (should be filtered out)
             zos.putNextEntry(new ZipEntry("directory/"));
             zos.closeEntry();
 
-            // Non-YAML file (should be filtered out)
             zos.putNextEntry(new ZipEntry("readme.txt"));
             zos.write("This is not a YAML file\n".getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
@@ -55,32 +64,26 @@ class ArchiveSourceTest {
         return baos.toByteArray();
     }
 
+    private ArchiveSource source() throws IOException {
+        return ArchiveSource.loadZip(new ByteArrayInputStream(createZipWithContent()));
+    }
+
     @Test
-    void loadZipExtractsYamlFilesOnly() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+    void loadZipExtractsYamlFilesOnly() throws Exception {
+        var source = source();
 
         assertNotNull(source);
-        // Only 2 YAML files should be extracted (directory and .txt filtered)
         assertEquals(2, source.mapping().table().size());
-
-        // Check YAML files are present
-        var prodContent = source.mapping().map("profiles/production.yml");
-        assertTrue(prodContent.isPresent());
-        assertTrue(prodContent.get().contains("production-profile"));
-
-        var baseContent = source.mapping().map("includes/base.yaml");
-        assertTrue(baseContent.isPresent());
-        assertTrue(baseContent.get().contains("child.yml"));
-
-        // Non-YAML file should not be present
-        assertTrue(source.mapping().map("readme.txt").isEmpty());
+        assertTrue(readyValue(source.mapping().map("profiles/production.yml"))
+                .contains("production-profile"));
+        assertTrue(readyValue(source.mapping().map("includes/base.yaml"))
+                .contains("child.yml"));
+        assertInstanceOf(Resolution.Missing.class, source.mapping().map("readme.txt"));
     }
 
     @Test
     void expandReturnsMatchingPaths() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+        var source = source();
 
         var allPaths = source.expand("**").toList();
         assertTrue(allPaths.contains("profiles/production.yml"));
@@ -88,41 +91,52 @@ class ArchiveSourceTest {
     }
 
     @Test
-    void tryOpenReturnsReaderForExistingPath() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+    void tryOpenReturnsReaderForExistingPath() throws Exception {
+        var source = source();
 
-        var reader = source.tryOpen("profiles/production.yml");
-        assertTrue(reader.isPresent());
-        try (var r = new BufferedReader(reader.get())) {
-            var content = r.lines().collect(Collectors.joining("\n"));
+        try (var reader = new BufferedReader(readyValue(source.tryOpen("profiles/production.yml")))) {
+            var content = reader.lines().collect(Collectors.joining("\n"));
             assertTrue(content.contains("production-profile"));
         }
     }
 
     @Test
-    void tryOpenReturnsEmptyForMissingPath() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+    void tryOpenReturnsMissingForAbsentPath() throws Exception {
+        var source = source();
 
-        var reader = source.tryOpen("nonexistent/path.yml");
-        assertTrue(reader.isEmpty());
+        assertInstanceOf(Resolution.Missing.class, source.tryOpen("nonexistent/path.yml"));
+    }
+
+    @Test
+    void mapRejectsEscapingPath() throws Exception {
+        var source = source();
+
+        var ex = assertThrows(ProvisionalException.class,
+                () -> source.mapping().map("../secret.yml"));
+        var malformed = assertInstanceOf(MalformedDeclarationException.class, ex.seal());
+        assertEquals(Kind.INCLUDE, malformed.kind());
+    }
+
+    @Test
+    void tryOpenRejectsEscapingPath() throws Exception {
+        var source = source();
+
+        var ex = assertThrows(ProvisionalException.class,
+                () -> source.tryOpen("a/../../secret.yml"));
+        assertInstanceOf(MalformedDeclarationException.class, ex.seal());
     }
 
     @Test
     void sourceIdIsUnnamedArchive() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+        var source = source();
 
         assertEquals("UnnamedArchive", source.id().toString());
     }
 
     @Test
     void resourceMethodReturnsPathResource() throws IOException {
-        var zipData = createZipWithContent();
-        var source = ArchiveSource.loadZip(new ByteArrayInputStream(zipData));
+        var source = source();
 
-        var resource = source.resource("profiles/production.yml");
-        assertNotNull(resource);
+        assertNotNull(source.resource("profiles/production.yml"));
     }
 }

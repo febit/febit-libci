@@ -18,10 +18,9 @@ package org.febit.libci.engine.resource.loader;
 import org.febit.libci.engine.resource.GenericPathResource;
 import org.febit.libci.engine.resource.PathResource;
 import org.febit.libci.engine.resource.source.PathSource;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.RequiredArgsConstructor;
-
-import java.util.Optional;
 
 @RequiredArgsConstructor
 public final class GenericPathResourceLoader implements PathResourceLoader {
@@ -33,10 +32,10 @@ public final class GenericPathResourceLoader implements PathResourceLoader {
     }
 
     @Override
-    public Optional<PathSource> source(PathResource resource) {
+    public Resolution<PathSource> source(PathResource resource) {
         if (!(resource instanceof GenericPathResource src)) {
-            return Optional.empty();
+            return Resolution.unsupported();
         }
-        return Optional.of(src.source());
+        return Resolution.of(src.source());
     }
 }

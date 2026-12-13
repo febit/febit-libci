@@ -23,7 +23,9 @@ import org.febit.libci.engine.resource.ComponentResource;
 import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.test.jgit.JgitTestSshServer;
 import org.febit.libci.engine.test.jgit.JgitTestUtils;
+import org.febit.libci.engine.util.Resolution;
 
+import java.io.Reader;
 import java.io.StringWriter;
 import java.util.Map;
 
@@ -72,10 +74,10 @@ class JgitRepositoryResourceLoaderTest {
                     .path(".libci.yml")
                     .build();
 
-            var readerOpt = loader.tryOpen(resource);
+            var resolution = loader.tryOpen(resource);
 
-            assertThat(readerOpt).isPresent();
-            try (var reader = readerOpt.orElseThrow()) {
+            assertThat(resolution).isInstanceOf(Resolution.Ready.class);
+            try (var reader = (Reader) ((Resolution.Ready<?>) resolution).value()) {
                 var writer = new StringWriter();
                 reader.transferTo(writer);
                 assertThat(writer.toString())

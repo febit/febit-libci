@@ -37,10 +37,6 @@ public class DocumentMerger {
         this.trunk.inherit(doc);
     }
 
-    public boolean isPresent() {
-        return this.trunk != null;
-    }
-
     public Document get() {
         return trunk != null ? trunk
                 : Document.ofEmpty(entry);

@@ -20,6 +20,7 @@ import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.resource.loader.PathResourceLoader;
 import org.febit.libci.engine.resource.source.FileSystemSource;
 import org.febit.libci.engine.resource.source.PathSource;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,7 +28,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 
 import static org.febit.lang.util.Defaults.nvl;
 
@@ -39,26 +39,24 @@ public class LibsProjectResourceLoader implements PathResourceLoader {
     private final Path baseDir;
 
     @Override
-    public Optional<PathSource> source(PathResource resource) {
+    public Resolution<PathSource> source(PathResource resource) {
         if (!(resource instanceof ProjectResource project)) {
-            return Optional.empty();
+            return Resolution.unsupported();
         }
         return source(project);
     }
 
-    public Optional<PathSource> source(ProjectResource resource) {
+    public Resolution<PathSource> source(ProjectResource resource) {
         var project = resource.project();
         var ref = nvl(resource.ref(), DEFAULT_BRANCH);
         var path = baseDir.resolve(project).resolve(ref);
 
         if (!Files.exists(path)) {
-            return Optional.empty();
+            return Resolution.missing();
         }
 
         try {
-            return Optional.of(
-                    FileSystemSource.create(path)
-            );
+            return Resolution.of(FileSystemSource.create(path));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

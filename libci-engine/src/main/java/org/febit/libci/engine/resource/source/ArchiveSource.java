@@ -20,9 +20,11 @@ import org.apache.commons.compress.archivers.ArchiveInputStream;
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.apache.commons.io.IOUtils;
 
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.resource.SourceId;
 import org.febit.libci.engine.resource.support.PathMapping;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -32,7 +34,6 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -90,8 +91,11 @@ public record ArchiveSource(
     }
 
     @Override
-    public Optional<Reader> tryOpen(String path) {
-        return mapping.map(path)
-                .map(StringReader::new);
+    public Resolution<Reader> tryOpen(String path) throws ProvisionalException {
+        return switch (mapping.map(path)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.missing();
+            case Resolution.Ready<String> ready -> Resolution.of(new StringReader(ready.value()));
+        };
     }
 }

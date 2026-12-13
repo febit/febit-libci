@@ -16,30 +16,32 @@
 package org.febit.libci.engine.resource;
 
 import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.util.Resolution;
 
-import java.io.IOException;
 import java.io.Reader;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface ResourceLoader {
 
     /**
-     * An unsupported refer yields an empty stream; a misused refer is reported as an error.
+     * Expands a pattern against a refer. An unsupported refer yields
+     * {@link Resolution.Unsupported}; a claimed refer with no matches yields
+     * {@link Resolution.Ready} holding an empty stream.
      *
      * @param refer   the resource the pattern resolves against
      * @param pattern file pattern to resolve
-     * @return the matching resources, or an empty stream if the refer is unsupported
+     * @return the disposition, never null
      * @throws ProvisionalException if the refer cannot be used for expansion
      */
-    Stream<Resource> expand(Resource refer, String pattern) throws ProvisionalException;
+    Resolution<Stream<Resource>> expand(Resource refer, String pattern) throws ProvisionalException;
 
     /**
-     * An unsupported resource yields an empty Optional; an invalid declaration is rejected.
+     * Opens a resource. An unsupported type yields {@link Resolution.Unsupported}; a claimed
+     * type with no such resource yields {@link Resolution.Missing}.
      *
      * @param resource the resource to open
-     * @return a reader, or an empty Optional if the resource is unsupported
-     * @throws ProvisionalException if the declaration or content is invalid
+     * @return the disposition, never null
+     * @throws ProvisionalException if the declaration or IO fails
      */
-    Optional<Reader> tryOpen(Resource resource) throws IOException, ProvisionalException;
+    Resolution<Reader> tryOpen(Resource resource) throws ProvisionalException;
 }

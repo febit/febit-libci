@@ -20,11 +20,11 @@ import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceLoader;
 import org.febit.libci.engine.resource.TemplateResource;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.RequiredArgsConstructor;
 
 import java.io.Reader;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -41,16 +41,16 @@ public final class MisusedReferRejectingResourceLoader implements ResourceLoader
     }
 
     @Override
-    public Stream<Resource> expand(Resource refer, String pattern) throws ProvisionalException {
+    public Resolution<Stream<Resource>> expand(Resource refer, String pattern) throws ProvisionalException {
         return switch (refer) {
             case TemplateResource r -> throw ProvisionalException.misusedRefer(r, "Template", r.id());
             case RemoteResource r -> throw ProvisionalException.misusedRefer(r, "Remote", r.id());
-            default -> Stream.empty();
+            default -> Resolution.unsupported();
         };
     }
 
     @Override
-    public Optional<Reader> tryOpen(Resource resource) {
-        return Optional.empty();
+    public Resolution<Reader> tryOpen(Resource resource) {
+        return Resolution.unsupported();
     }
 }

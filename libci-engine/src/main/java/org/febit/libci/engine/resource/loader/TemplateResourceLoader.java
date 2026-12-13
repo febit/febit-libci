@@ -21,6 +21,7 @@ import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceLoader;
 import org.febit.libci.engine.resource.TemplateResolver;
 import org.febit.libci.engine.resource.TemplateResource;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.RequiredArgsConstructor;
 
@@ -94,18 +95,22 @@ public final class TemplateResourceLoader implements ResourceLoader {
     }
 
     @Override
-    public Stream<Resource> expand(Resource refer, String pattern) {
-        return Stream.empty();
+    public Resolution<Stream<Resource>> expand(Resource refer, String pattern) {
+        return Resolution.unsupported();
     }
 
     @Override
-    public Optional<Reader> tryOpen(Resource resource) throws IOException, ProvisionalException {
+    public Resolution<Reader> tryOpen(Resource resource) throws ProvisionalException {
         if (!(resource instanceof TemplateResource template)) {
-            return Optional.empty();
+            return Resolution.unsupported();
         }
         var name = requireValidName(template);
-        return Optional.of(resolver.tryOpen(name)
-                .orElseThrow(() -> ProvisionalException.unavailableResource(
-                        "Template not found: " + name, null, template.id())));
+        try {
+            return resolver.tryOpen(name)
+                    .map(Resolution::<Reader>of)
+                    .orElseGet(Resolution::missing);
+        } catch (IOException e) {
+            throw ProvisionalException.resourceOpenFailed(e, template.id());
+        }
     }
 }

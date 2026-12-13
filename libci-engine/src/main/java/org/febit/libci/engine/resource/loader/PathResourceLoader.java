@@ -15,49 +15,61 @@
  */
 package org.febit.libci.engine.resource.loader;
 
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.resource.PathResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceLoader;
 import org.febit.libci.engine.resource.source.PathSource;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
 
-import java.io.IOException;
 import java.io.Reader;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface PathResourceLoader extends ResourceLoader {
 
-    Optional<PathSource> source(PathResource resource);
+    Resolution<PathSource> source(PathResource resource);
 
-    default Stream<Resource> expand(Resource refer, String pattern) {
+    @Override
+    default Resolution<Stream<Resource>> expand(Resource refer, String pattern) {
         if (!(refer instanceof PathResource src)) {
-            return Stream.empty();
+            return Resolution.unsupported();
         }
-        var source = source(src);
-        if (source.isEmpty()) {
-            return Stream.empty();
-        }
-
-        var normalizedPattern = PathSpecUtils.sibling(src.path(), pattern);
-        if (normalizedPattern == null) {
-            return Stream.empty();
-        }
-
-        return source.get()
-                .expand(normalizedPattern)
-                .map(src::withPath);
+        return switch (source(src)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.of(Stream.empty());
+            case Resolution.Ready<PathSource> ready -> expandFrom(src, ready.value(), pattern);
+        };
     }
 
-    default Optional<Reader> tryOpen(Resource resource) throws IOException {
+    @Override
+    default Resolution<Reader> tryOpen(Resource resource) throws ProvisionalException {
         if (!(resource instanceof PathResource src)) {
-            return Optional.empty();
+            return Resolution.unsupported();
         }
-        var source = source(src);
-        if (source.isEmpty()) {
-            return Optional.empty();
+        return switch (source(src)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.missing();
+            case Resolution.Ready<PathSource> ready -> openWith(src, ready.value());
+        };
+    }
+
+    private Resolution<Stream<Resource>> expandFrom(
+            PathResource src, PathSource source, String pattern
+    ) {
+        var normalizedPattern = PathSpecUtils.sibling(src.path(), pattern);
+        if (normalizedPattern == null) {
+            return Resolution.of(Stream.empty());
         }
-        return source.get()
-                .tryOpen(src.path());
+        return Resolution.of(source.expand(normalizedPattern).map(src::withPath));
+    }
+
+    private Resolution<Reader> openWith(PathResource src, PathSource source)
+            throws ProvisionalException {
+        try {
+            return source.tryOpen(src.path());
+        } catch (ProvisionalException e) {
+            throw e.track(src.id());
+        }
     }
 }

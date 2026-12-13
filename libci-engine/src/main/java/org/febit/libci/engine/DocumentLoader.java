@@ -30,6 +30,7 @@ import org.febit.libci.engine.resource.TemplateResource;
 import org.febit.libci.engine.resource.loader.GenericPathResourceLoader;
 import org.febit.libci.engine.resource.loader.MisusedReferRejectingResourceLoader;
 import org.febit.libci.engine.util.Immutables;
+import org.febit.libci.engine.util.Resolution;
 import org.febit.libci.engine.var.VarExpander;
 import org.febit.libci.engine.var.VarSupplier;
 import org.febit.libci.engine.var.VarsHeapImpl;
@@ -45,7 +46,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -129,12 +129,7 @@ public class DocumentLoader {
     private static void load(LoaderContext context) throws ProvisionalException {
         log.debug("Loading document: {}", context.entry().id());
 
-        var rawOpt = tryLoadYaml(context);
-        if (rawOpt.isEmpty()) {
-            return;
-        }
-
-        var doc = rawOpt.get();
+        var doc = loadYaml(context);
         context.documentMerger().add(doc);
 
         var includes = doc.evaluateIncludes();
@@ -174,10 +169,7 @@ public class DocumentLoader {
             throw ex;
         }
 
-        if (nestedMerger.isPresent()) {
-            var doc = nestedMerger.get();
-            parent.documentMerger().add(doc);
-        }
+        parent.documentMerger().add(nestedMerger.get());
     }
 
     private static void resources(
@@ -224,70 +216,89 @@ public class DocumentLoader {
     private static void resources(
             LoaderContext context, Resource refer, String pattern, ResourceConsumer consumer
     ) throws ProvisionalException {
+        Resolution<Stream<Resource>> chosen = Resolution.unsupported();
         for (var loader : context.resourceLoaders()) {
-            Stream<Resource> expanded;
+            Resolution<Stream<Resource>> resolution;
             try {
-                expanded = loader.expand(refer, pattern);
+                resolution = loader.expand(refer, pattern);
             } catch (ProvisionalException ex) {
                 ex.track(context.entry().id());
                 throw ex;
             }
-            var iter = expanded.iterator();
-            while (iter.hasNext()) {
-                consumer.accept(iter.next());
-            }
+            chosen = switch (resolution) {
+                case Resolution.Ready<Stream<Resource>> ready -> {
+                    if (chosen instanceof Resolution.Ready<Stream<Resource>>) {
+                        throw ambiguousResource(context, refer.id(), "expand");
+                    }
+                    yield ready;
+                }
+                case Resolution.Missing<?> ignored -> chosen;
+                case Resolution.Unsupported<?> ignored -> chosen;
+            };
+        }
+        if (!(chosen instanceof Resolution.Ready<Stream<Resource>>(var stream))) {
+            throw ProvisionalException.unavailableResource(
+                    "No resource loader supports pattern expansion: " + refer.id(), null, refer.id())
+                    .track(context.entry().id());
+        }
+        var iter = stream.iterator();
+        while (iter.hasNext()) {
+            consumer.accept(iter.next());
         }
     }
 
-    private static Optional<Document> tryLoadYaml(
-            LoaderContext context
-    ) throws ProvisionalException {
-        var readerOpt = openReader(context);
-        if (readerOpt.isEmpty()) {
-            return Optional.empty();
-        }
+    private static Document loadYaml(LoaderContext context) throws ProvisionalException {
         var entry = context.entry();
-        try (var reader = readerOpt.get()) {
+        try (var reader = openReader(context)) {
             var data = YamlUtils.loader()
                     .inputs(context.inputs())
                     .vars(context.vars())
                     .resource(entry)
                     .source(reader)
                     .load();
-            return Optional.of(Document.builder()
+            return Document.builder()
                     .resource(entry)
                     .raw(data)
-                    .build());
+                    .build();
         } catch (IOException e) {
             throw ProvisionalException.resourceLoadFailed(e, entry.id());
         }
     }
 
-    private static Optional<Reader> openReader(
-            LoaderContext context
-    ) throws ProvisionalException {
+    private static Reader openReader(LoaderContext context) throws ProvisionalException {
         var entry = context.entry();
-        Optional<Reader> selected = Optional.empty();
+        Resolution<Reader> chosen = Resolution.unsupported();
         for (var loader : context.resourceLoaders()) {
-            Optional<Reader> opened;
+            Resolution<Reader> resolution;
             try {
-                opened = loader.tryOpen(entry);
-            } catch (IOException e) {
-                selected.ifPresent(DocumentLoader::closeReader);
-                throw ProvisionalException.resourceOpenFailed(e, entry.id());
+                resolution = loader.tryOpen(entry);
             } catch (ProvisionalException e) {
-                selected.ifPresent(DocumentLoader::closeReader);
+                if (chosen instanceof Resolution.Ready<Reader>(var reader)) {
+                    closeReader(reader);
+                }
                 throw e;
             }
-            if (opened.isEmpty()) {
-                continue;
-            }
-            if (selected.isPresent()) {
-                throw rejectAmbiguous(context, selected.get(), opened.get());
-            }
-            selected = opened;
+            chosen = switch (resolution) {
+                case Resolution.Ready<Reader> ready -> {
+                    if (chosen instanceof Resolution.Ready<Reader> previous) {
+                        throw rejectAmbiguous(context, previous.value(), ready.value());
+                    }
+                    yield ready;
+                }
+                case Resolution.Missing<?> ignored ->
+                        chosen instanceof Resolution.Unsupported<?> ? Resolution.missing() : chosen;
+                case Resolution.Unsupported<?> ignored -> chosen;
+            };
         }
-        return selected;
+        return switch (chosen) {
+            case Resolution.Ready<Reader> ready -> ready.value();
+            case Resolution.Missing<?> ignored -> throw ProvisionalException.unavailableResource(
+                    "Resource not found: " + entry, null, entry.id())
+                    .track(entry.id());
+            case Resolution.Unsupported<?> ignored -> throw ProvisionalException.unavailableResource(
+                    "No resource loader supports resource: " + entry, null, entry.id())
+                    .track(entry.id());
+        };
     }
 
     private static ProvisionalException rejectAmbiguous(
@@ -295,13 +306,18 @@ public class DocumentLoader {
     ) {
         closeReader(first);
         closeReader(second);
-        var entry = context.entry();
+        return ambiguousResource(context, context.entry().id(), "open");
+    }
+
+    private static ProvisionalException ambiguousResource(
+            LoaderContext context, ResourceId resourceId, String action
+    ) {
         var loaderNames = context.resourceLoaders().stream()
-                .map(l -> l.getClass().getName())
+                .map(loader -> loader.getClass().getName())
                 .toList();
         return ProvisionalException.ambiguousResource(
-                "Multiple resource loaders can open resource: " + entry,
-                entry.id(), loaderNames);
+                "Multiple resource loaders can " + action + " resource: " + resourceId,
+                resourceId, loaderNames);
     }
 
     private static void closeReader(Reader reader) {

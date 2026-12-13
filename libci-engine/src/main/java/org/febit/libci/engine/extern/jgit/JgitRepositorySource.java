@@ -20,17 +20,18 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.treewalk.filter.OrTreeFilter;
 import org.eclipse.jgit.treewalk.filter.PathSuffixFilter;
 
+import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.resource.ResourceId;
 import org.febit.libci.engine.resource.SourceId;
 import org.febit.libci.engine.resource.source.PathSource;
 import org.febit.libci.engine.resource.support.PathMapping;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public record JgitRepositorySource(
@@ -65,18 +66,25 @@ public record JgitRepositorySource(
     }
 
     @Override
-    public Optional<Reader> tryOpen(String path) {
-        return mapping.map(path)
-                .map(this::open);
+    public Resolution<Reader> tryOpen(String path) throws ProvisionalException {
+        return switch (mapping.map(path)) {
+            case Resolution.Unsupported<?> ignored -> Resolution.unsupported();
+            case Resolution.Missing<?> ignored -> Resolution.missing();
+            case Resolution.Ready<AnyObjectId> ready -> openMapped(path, ready.value());
+        };
     }
 
-    private Reader open(AnyObjectId objId) {
+    private Resolution<Reader> openMapped(String path, AnyObjectId objId) throws ProvisionalException {
         try {
-            var stream = repo.open(objId).openStream();
-            return new InputStreamReader(stream, StandardCharsets.UTF_8);
+            return Resolution.of(open(objId));
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw ProvisionalException.resourceOpenFailed(e, ResourceId.ofGeneric(id(), path));
         }
+    }
+
+    private Reader open(AnyObjectId objId) throws IOException {
+        var stream = repo.open(objId).openStream();
+        return new InputStreamReader(stream, StandardCharsets.UTF_8);
     }
 
     @Override

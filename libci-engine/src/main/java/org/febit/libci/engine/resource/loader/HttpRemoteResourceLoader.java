@@ -20,6 +20,7 @@ import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.resource.RemoteResource;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.resource.ResourceLoader;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.Getter;
 
@@ -38,7 +39,6 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -100,20 +100,25 @@ public final class HttpRemoteResourceLoader implements ResourceLoader {
     }
 
     @Override
-    public Stream<Resource> expand(Resource refer, String pattern) {
-        return Stream.empty();
+    public Resolution<Stream<Resource>> expand(Resource refer, String pattern) {
+        return Resolution.unsupported();
     }
 
     @Override
-    public Optional<Reader> tryOpen(Resource resource) throws IOException, ProvisionalException {
+    public Resolution<Reader> tryOpen(Resource resource) throws ProvisionalException {
         if (!(resource instanceof RemoteResource remote)) {
-            return Optional.empty();
+            return Resolution.unsupported();
         }
         var uri = requireUri(remote);
         requireIntegrityDeclaration(remote);
-        var bytes = fetch(uri, remote);
+        byte[] bytes;
+        try {
+            bytes = fetch(uri, remote);
+        } catch (IOException e) {
+            throw ProvisionalException.resourceOpenFailed(e, remote.id());
+        }
         verifyIntegrity(remote, bytes);
-        return Optional.of(new StringReader(new String(bytes, StandardCharsets.UTF_8)));
+        return Resolution.of(new StringReader(new String(bytes, StandardCharsets.UTF_8)));
     }
 
     private URI requireUri(RemoteResource remote) throws ProvisionalException {

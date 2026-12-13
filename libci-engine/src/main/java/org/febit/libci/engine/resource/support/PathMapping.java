@@ -15,11 +15,13 @@
  */
 package org.febit.libci.engine.resource.support;
 
+import org.febit.libci.engine.exception.MalformedDeclarationException.Kind;
+import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.util.Immutables;
 import org.febit.libci.engine.util.PathSpecUtils;
+import org.febit.libci.engine.util.Resolution;
 
 import java.io.Serializable;
-import java.util.Optional;
 import java.util.SortedMap;
 import java.util.stream.Stream;
 
@@ -40,15 +42,13 @@ public record PathMapping<S>(
                 .filter(path -> PathSpecUtils.antMatch(pattern, path));
     }
 
-    public Optional<S> map(String path) {
+    public Resolution<S> map(String path) throws ProvisionalException {
         var normalized = PathSpecUtils.normalize(path);
         if (normalized == null) {
-            return Optional.empty();
+            throw ProvisionalException.malformedDeclaration(
+                    "Invalid resource path: " + path, Kind.INCLUDE, path);
         }
         var stub = table.get(normalized);
-        if (stub == null) {
-            return Optional.empty();
-        }
-        return Optional.of(stub);
+        return stub == null ? Resolution.missing() : Resolution.of(stub);
     }
 }

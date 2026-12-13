@@ -33,6 +33,7 @@ import org.febit.libci.engine.resource.PathResource;
 import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.resource.loader.PathResourceLoader;
 import org.febit.libci.engine.resource.source.PathSource;
+import org.febit.libci.engine.util.Resolution;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -40,7 +41,6 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.febit.lang.util.Defaults.nvl;
@@ -65,23 +65,21 @@ public class JgitRepositoryResourceLoader implements PathResourceLoader, AutoClo
     private final SshSessionFactory sshSessionFactory;
 
     @Override
-    public Optional<PathSource> source(PathResource resource) {
+    public Resolution<PathSource> source(PathResource resource) {
         return switch (resource) {
             case ProjectResource project -> source(null, project.project(), project.ref());
             case ComponentResource component -> source(component.uri());
-            default -> Optional.empty();
+            default -> Resolution.unsupported();
         };
     }
 
-    private Optional<PathSource> source(ComponentUri uri) {
+    private Resolution<PathSource> source(ComponentUri uri) {
         return source(uri.fqdn(), uri.project(), uri.ref());
     }
 
-    private Optional<PathSource> source(@Nullable String fqdn, String project, @Nullable String ref) {
+    private Resolution<PathSource> source(@Nullable String fqdn, String project, @Nullable String ref) {
         var key = new CacheKey(fqdn, project, nvl(ref, DEFAULT_BRANCH));
-        return Optional.of(
-                fetched.computeIfAbsent(key, this::fetch)
-        );
+        return Resolution.of(fetched.computeIfAbsent(key, this::fetch));
     }
 
     private JgitRepositorySource fetch(CacheKey key) {
