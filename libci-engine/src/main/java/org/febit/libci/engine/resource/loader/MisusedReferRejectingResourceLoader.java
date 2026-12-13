@@ -28,6 +28,10 @@ import java.io.Reader;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+/**
+ * Rejects {@link TemplateResource}, {@link RemoteResource} and {@link ComponentResource} used as
+ * a refer with {@code MisusedResourceException} instead of an empty stream.
+ */
 @RequiredArgsConstructor
 public final class MisusedReferRejectingResourceLoader implements ResourceLoader {
 

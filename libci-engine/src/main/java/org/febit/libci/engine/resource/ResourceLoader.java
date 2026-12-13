@@ -24,7 +24,22 @@ import java.util.stream.Stream;
 
 public interface ResourceLoader {
 
+    /**
+     * An unsupported refer yields an empty stream; a misused refer is reported as an error.
+     *
+     * @param refer   the resource the pattern resolves against
+     * @param pattern file pattern to resolve
+     * @return the matching resources, or an empty stream if the refer is unsupported
+     * @throws ProvisionalException if the refer cannot be used for expansion
+     */
     Stream<Resource> expand(Resource refer, String pattern) throws ProvisionalException;
 
-    Optional<Reader> tryOpen(Resource resource) throws IOException;
+    /**
+     * An unsupported resource yields an empty Optional; an invalid declaration is rejected.
+     *
+     * @param resource the resource to open
+     * @return a reader, or an empty Optional if the resource is unsupported
+     * @throws ProvisionalException if the declaration or content is invalid
+     */
+    Optional<Reader> tryOpen(Resource resource) throws IOException, ProvisionalException;
 }

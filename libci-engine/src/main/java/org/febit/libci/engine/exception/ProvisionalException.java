@@ -116,6 +116,16 @@ public final class ProvisionalException extends Exception {
                 .track(resource);
     }
 
+    public static ProvisionalException integrityMismatch(
+            ResourceId resource, String expected, String actual
+    ) {
+        var message = "Integrity mismatch for resource: " + resource
+                + "; expected " + expected + " but got " + actual;
+        return new ProvisionalException(message,
+                sources -> new IntegrityMismatchException(message, resource, expected, actual, sources))
+                .track(resource);
+    }
+
     public static ProvisionalException misusedRefer(
             Resource resource, String type, ResourceId contextId
     ) {

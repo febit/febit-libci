@@ -275,6 +275,9 @@ public class DocumentLoader {
             } catch (IOException e) {
                 selected.ifPresent(DocumentLoader::closeReader);
                 throw ProvisionalException.resourceOpenFailed(e, entry.id());
+            } catch (ProvisionalException e) {
+                selected.ifPresent(DocumentLoader::closeReader);
+                throw e;
             }
             if (opened.isEmpty()) {
                 continue;
