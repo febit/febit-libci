@@ -32,7 +32,6 @@ import static org.apache.commons.lang3.Strings.CS;
 public class GitMetadataParser {
 
     private static final String GIT_EXT_SUFFIX = ".git";
-    private static final String SCHEME_SSH = "ssh";
 
     @Nullable
     public static GitScmMetadata fromRepoUrl(@Nullable String repoUrl) {
@@ -90,9 +89,8 @@ public class GitMetadataParser {
             return null;
         }
 
-        repo.scheme(scheme)
-                .serverHost(extractHost(authority))
-                .serverBaseUrl(scheme + "://" + authority + "/");
+        fillServer(repo, scheme, authority);
+        repo.serverBaseUrl(scheme + "://" + authority + "/");
         return scheme + "://" + authority + "/" + path;
     }
 
@@ -104,11 +102,9 @@ public class GitMetadataParser {
             return null;
         }
 
-        var serverHost = extractHost(fullHost);
-        repo.scheme(SCHEME_SSH)
-                .serverHost(serverHost)
-                .serverBaseUrl(fullHost + ":");
-        return "https://" + serverHost + "/" + path;
+        var serverHost = fillServer(repo, GitScmMetadata.SCHEME_SSH, fullHost);
+        repo.serverBaseUrl(fullHost + ":");
+        return GitScmMetadata.WEB_SCHEME + "://" + serverHost + "/" + path;
     }
 
     @Nullable
@@ -120,12 +116,39 @@ public class GitMetadataParser {
         return repoUrl.isEmpty() ? null : repoUrl;
     }
 
+    private static String fillServer(
+            GitScmMetadata.Repository.Builder repo,
+            String scheme,
+            String authority
+    ) {
+        var host = extractHost(authority);
+        // CI_SERVER_* describe the web instance; an SSH URL port is the git transport port, not the web port.
+        var port = GitScmMetadata.SCHEME_SSH.equalsIgnoreCase(scheme) ? null : extractPort(authority);
+        repo.scheme(scheme)
+                .serverHost(host)
+                .serverPort(port);
+        return host;
+    }
+
+    @Nullable
+    private static String extractPort(String authority) {
+        var hostAndPort = withoutUserInfo(authority);
+        var port = hostAndPort.startsWith("[")
+                ? substringAfter(hostAndPort, "]")
+                : hostAndPort;
+        port = substringAfter(port, ":");
+        return port.isEmpty() ? null : port;
+    }
+
     private static String extractHost(String authority) {
-        if (authority.contains("@")) {
-            authority = substringAfter(authority, "@");
-        }
-        authority = substringBefore(authority, ":");
-        return authority;
+        var hostAndPort = withoutUserInfo(authority);
+        return hostAndPort.startsWith("[")
+                ? substringBefore(hostAndPort, "]") + "]"
+                : substringBefore(hostAndPort, ":");
+    }
+
+    private static String withoutUserInfo(String authority) {
+        return authority.contains("@") ? substringAfter(authority, "@") : authority;
     }
 
     @Nullable

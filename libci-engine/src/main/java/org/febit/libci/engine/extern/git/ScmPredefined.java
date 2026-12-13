@@ -38,6 +38,10 @@ public class ScmPredefined {
 
         var repo = metadata.repo();
         Predefined.CI_REPOSITORY_URL.set(vars, repo.url());
+        Predefined.CI_SERVER_FQDN.set(vars, repo.serverFqdn());
+        Predefined.CI_SERVER_HOST.set(vars, repo.serverHost());
+        Predefined.CI_SERVER_PORT.set(vars, repo.serverPort());
+        Predefined.CI_SERVER_URL.set(vars, repo.serverUrl());
 
         var project = metadata.project();
         Predefined.CI_PROJECT_NAME.set(vars, project.name());

@@ -31,7 +31,11 @@ class ScmPredefinedTest {
         var vars = VarsHeapImpl.create();
         var metadata = GitScmMetadata.builder()
                 .repo(GitScmMetadata.Repository.builder()
-                        .url("https://git.example.com/project.git")
+                        .url("https://git.example.com:8443/project.git")
+                        .scheme("https")
+                        .serverHost("git.example.com")
+                        .serverPort("8443")
+                        .serverBaseUrl("https://git.example.com:8443/")
                         .build())
                 .project(GitScmMetadata.Project.builder()
                         .name("my-project")
@@ -43,7 +47,11 @@ class ScmPredefinedTest {
                         .build())
                 .build();
         ScmPredefined.repo(vars, metadata);
-        assertEquals("https://git.example.com/project.git", vars.get(Predefined.CI_REPOSITORY_URL));
+        assertEquals("https://git.example.com:8443/project.git", vars.get(Predefined.CI_REPOSITORY_URL));
+        assertEquals("git.example.com:8443", vars.get(Predefined.CI_SERVER_FQDN));
+        assertEquals("git.example.com", vars.get(Predefined.CI_SERVER_HOST));
+        assertEquals("8443", vars.get(Predefined.CI_SERVER_PORT));
+        assertEquals("https://git.example.com:8443", vars.get(Predefined.CI_SERVER_URL));
         assertEquals("my-project", vars.get(Predefined.CI_PROJECT_NAME));
         assertEquals("my-namespace", vars.get(Predefined.CI_PROJECT_NAMESPACE));
         assertEquals("my-namespace", vars.get(Predefined.CI_PROJECT_NAMESPACE_ID));
@@ -53,6 +61,33 @@ class ScmPredefinedTest {
         assertEquals("my-group", vars.get(Predefined.CI_PROJECT_ROOT_NAMESPACE));
         assertEquals("my-project", vars.get(Predefined.CI_PROJECT_TITLE));
         assertEquals("https://git.example.com/my-group/my-namespace/my-project", vars.get(Predefined.CI_PROJECT_URL));
+    }
+
+    @Test
+    void repoFillsServerVarsFromParsedUrl() {
+        var vars = VarsHeapImpl.create();
+        var metadata = GitMetadataParser.fromRepoUrl(
+                "https://user:token@gitlab.example.com:8443/group/repo.git");
+        assertNotNull(metadata);
+        ScmPredefined.repo(vars, metadata);
+
+        assertEquals("gitlab.example.com:8443", vars.get(Predefined.CI_SERVER_FQDN));
+        assertEquals("gitlab.example.com", vars.get(Predefined.CI_SERVER_HOST));
+        assertEquals("8443", vars.get(Predefined.CI_SERVER_PORT));
+        assertEquals("https://gitlab.example.com:8443", vars.get(Predefined.CI_SERVER_URL));
+    }
+
+    @Test
+    void repoWithoutPortYieldsEmptyPort() {
+        var vars = VarsHeapImpl.create();
+        var metadata = GitMetadataParser.fromRepoUrl("git@gitlab.com:group/repo.git");
+        assertNotNull(metadata);
+        ScmPredefined.repo(vars, metadata);
+
+        assertEquals("gitlab.com", vars.get(Predefined.CI_SERVER_FQDN));
+        assertEquals("gitlab.com", vars.get(Predefined.CI_SERVER_HOST));
+        assertEquals("", vars.get(Predefined.CI_SERVER_PORT));
+        assertEquals("https://gitlab.com", vars.get(Predefined.CI_SERVER_URL));
     }
 
     @Test

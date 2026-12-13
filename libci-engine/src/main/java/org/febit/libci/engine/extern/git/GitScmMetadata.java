@@ -16,6 +16,7 @@
 package org.febit.libci.engine.extern.git;
 
 import lombok.extern.jackson.Jacksonized;
+import org.jspecify.annotations.Nullable;
 
 import java.io.Serializable;
 
@@ -27,6 +28,9 @@ public record GitScmMetadata(
         @lombok.NonNull Repository repo,
         @lombok.NonNull Project project
 ) implements Serializable {
+
+    static final String SCHEME_SSH = "ssh";
+    static final String WEB_SCHEME = "https";
 
     private static class Defaults {
         static final Repository REPO = Repository.builder().build();
@@ -48,8 +52,27 @@ public record GitScmMetadata(
             String url,
             String scheme,
             String serverHost,
+            @Nullable String serverPort,
             String serverBaseUrl
     ) implements Serializable {
+
+        @Nullable
+        public String serverFqdn() {
+            if (serverHost == null) {
+                return null;
+            }
+            return serverPort == null ? serverHost : serverHost + ":" + serverPort;
+        }
+
+        @Nullable
+        public String serverUrl() {
+            var fqdn = serverFqdn();
+            if (fqdn == null || scheme == null) {
+                return null;
+            }
+            var webScheme = SCHEME_SSH.equalsIgnoreCase(scheme) ? WEB_SCHEME : scheme;
+            return webScheme + "://" + fqdn;
+        }
     }
 
     @Jacksonized
