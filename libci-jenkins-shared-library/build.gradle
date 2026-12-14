@@ -25,8 +25,8 @@ sourceSets {
 
 
 dependencies {
-  compileOnly project(':febit-libci-engine')
-  compileOnly project(':febit-libci-jenkins-support-plugin')
+  compileOnly project(':libci-engine')
+  compileOnly project(':libci-jenkins-support-plugin')
 
   compileOnly "com.cloudbees:groovy-cps:${libs.versions.groovy.cps.get()}"
   compileOnly "org.jenkins-ci.main:jenkins-core:${libs.versions.jenkins.bom.get()}"
@@ -39,5 +39,5 @@ dependencies {
   compileOnly 'org.jenkins-ci.plugins:pipeline-utility-steps@jar'
 
   testImplementation localGroovy()
-  testImplementation project(':febit-libci-engine')
+  testImplementation project(':libci-engine')
 }

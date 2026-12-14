@@ -30,7 +30,7 @@ class LibciVersionTest {
 
     @Test
     void artifactId() {
-        assertEquals("febit-libci-engine", LibciVersion.artifactId());
+        assertEquals("libci-engine", LibciVersion.artifactId());
     }
 
     @Test
@@ -58,7 +58,7 @@ class LibciVersionTest {
 
     @Test
     void getArtifactId() {
-        assertEquals("febit-libci-engine", new LibciVersion().getArtifactId());
+        assertEquals("libci-engine", new LibciVersion().getArtifactId());
     }
 
     @Test

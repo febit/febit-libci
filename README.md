@@ -46,7 +46,7 @@ Recommended environment:
 Build command:
 
 ```bash
-./gradlew :febit-libci-jenkins-support-plugin:build
+./gradlew :libci-jenkins-support-plugin:build
 ```
 
 Plugin artifact:
@@ -55,7 +55,7 @@ Plugin artifact:
 
 Example output file:
 
-- `libci-jenkins-support-plugin/build/libs/febit-libci-jenkins-support-plugin-<version>.jpi`
+- `libci-jenkins-support-plugin/build/libs/libci-jenkins-support-plugin-<version>.jpi`
 
 Install the generated `.jpi` into Jenkins using your normal plugin installation flow.
 
@@ -140,25 +140,25 @@ make build
 ### `libci-engine`
 
 ```bash
-./gradlew :febit-libci-engine:build
+./gradlew :libci-engine:build
 ```
 
 ### `libci-jenkins-support-plugin`
 
 ```bash
-./gradlew :febit-libci-jenkins-support-plugin:build
+./gradlew :libci-jenkins-support-plugin:build
 ```
 
 ### `libci-jenkins-shared-library`
 
 ```bash
-./gradlew :febit-libci-jenkins-shared-library:build
+./gradlew :libci-jenkins-shared-library:build
 ```
 
 Notes:
 
-- repo-root `src/` and `vars/` are compiled by `:febit-libci-jenkins-shared-library`;
-- if you change Jenkins step implementations, validate `:febit-libci-jenkins-support-plugin` too;
+- repo-root `src/` and `vars/` are compiled by `:libci-jenkins-shared-library`;
+- if you change Jenkins step implementations, validate `:libci-jenkins-support-plugin` too;
 - if you only use parse-only mode, you only need `libci-engine`.
 
 ## Quick validation commands
@@ -166,9 +166,9 @@ Notes:
 Recommended quick checks:
 
 ```bash
-./gradlew :febit-libci-engine:build
-./gradlew :febit-libci-jenkins-support-plugin:build
-./gradlew :febit-libci-jenkins-shared-library:build
+./gradlew :libci-engine:build
+./gradlew :libci-jenkins-support-plugin:build
+./gradlew :libci-jenkins-shared-library:build
 ```
 
 Broader checks:

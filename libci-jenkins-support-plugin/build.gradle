@@ -8,7 +8,7 @@ description = "Febit LibCI Support Plugin"
 // IMPORTANT: MUST stay above `apply plugin` at the bottom: applying jpi2 resolves
 // defaultRuntime, so any later implementation write is rejected.
 dependencies {
-  implementation project(':febit-libci-engine'), {
+  implementation project(':libci-engine'), {
     exclude group: 'org.slf4j', module: 'slf4j-api'
 
     // exclude group: 'commons-io', module: 'commons-io'

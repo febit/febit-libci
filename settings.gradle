@@ -26,16 +26,9 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = 'febit-libci'
+rootProject.name = 'libci'
 
-libci 'libci-bom'
-libci 'libci-engine'
-libci 'libci-jenkins-shared-library'
-libci 'libci-jenkins-support-plugin'
-
-def libci(String dir) {
-  def name = ":febit-$dir"
-  include name
-  project(name).projectDir = file(dir)
-}
-
+include 'libci-bom'
+include 'libci-engine'
+include 'libci-jenkins-shared-library'
+include 'libci-jenkins-support-plugin'
