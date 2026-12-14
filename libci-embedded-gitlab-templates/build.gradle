@@ -1,0 +1,18 @@
+import org.febit.libci.gradle.FetchGitlabTemplates
+
+description = 'Febit LibCI Embedded GitLab CI Templates'
+
+dependencies {
+  api project(':libci-engine')
+}
+
+def generated = layout.buildDirectory.dir('generated-resources/gitlab-templates')
+
+def fetch = tasks.register('fetchGitlabTemplates', FetchGitlabTemplates) {
+  tag = libs.versions.gitlab.templates
+  outputDirectory = generated
+}
+
+tasks.named('processResources') {
+  from(fetch.flatMap { it.outputDirectory })
+}

@@ -6,6 +6,9 @@ groovy-cps = "1.31"
 jpi2 = "0.59.0"
 eddsa = "0.3.0"
 
+# GitLab CI templates embedded as resources; the archive and LICENSE are fetched at build time.
+gitlab-templates = "v19.5.10-ee"
+
 xbib-jflex = "3.0.2"
 
 # Ref: https://github.com/jenkinsci/jenkins/blob/jenkins-2.580.3/bom/pom.xml

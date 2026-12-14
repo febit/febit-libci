@@ -30,5 +30,6 @@ rootProject.name = 'libci'
 
 include 'libci-bom'
 include 'libci-engine'
+include 'libci-embedded-gitlab-templates'
 include 'libci-jenkins-shared-library'
 include 'libci-jenkins-support-plugin'

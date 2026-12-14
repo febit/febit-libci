@@ -5,6 +5,8 @@
 Repository roles:
 
 - `libci-engine`: load, merge, normalize, and compile CI YAML.
+- [libci-embedded-gitlab-templates](libci-embedded-gitlab-templates/README.md): classpath-resolved GitLab CI
+  templates for `TemplateResourceLoader`.
 - repo-root `src/` and `vars/`: Jenkins shared-library orchestration.
 - `libci-jenkins-support-plugin`: Jenkins steps used by the shared library.
 
@@ -123,8 +125,8 @@ Before using the full Jenkins runtime mode, make sure:
 - the support plugin is installed in Jenkins;
 - the shared library and support plugin are built from the same tag or compatible release branch;
 - Jenkins agents can access the target SCM repository;
-- required Jenkins credentials are confi**gured;
-- nodes that execute image-based jobs provide** a usable container runtime.
+- required Jenkins credentials are configured;
+- nodes that execute image-based jobs provide a usable container runtime.
 
 ## Build commands by module
 
@@ -141,6 +143,12 @@ make build
 
 ```bash
 ./gradlew :libci-engine:build
+```
+
+### `libci-embedded-gitlab-templates`
+
+```bash
+./gradlew :libci-embedded-gitlab-templates:build
 ```
 
 ### `libci-jenkins-support-plugin`
@@ -167,6 +175,7 @@ Recommended quick checks:
 
 ```bash
 ./gradlew :libci-engine:build
+./gradlew :libci-embedded-gitlab-templates:build
 ./gradlew :libci-jenkins-support-plugin:build
 ./gradlew :libci-jenkins-shared-library:build
 ```

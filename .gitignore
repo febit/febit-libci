@@ -16,7 +16,7 @@ node_modules
 !**/src/**/dist
 !**/src/**/dist-ssr
 
-/.gradle
+.gradle
 /gradle.properties
 
 *.iml
