@@ -20,6 +20,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import org.febit.libci.engine.exception.MalformedDeclarationException;
 import org.febit.libci.engine.exception.ProvisionalException;
+import org.febit.libci.engine.resource.ComponentUri;
 import org.febit.libci.engine.util.Immutables;
 
 import lombok.Singular;
@@ -35,9 +36,7 @@ import java.util.Map;
  * <a href="https://docs.gitlab.com/ci/yaml/#include">...</a>
  *
  * @param component [Component] add a CI/CD component to the pipeline configuration.
- *                  <p>
- *                  The full address of the CI/CD component,
- *                  formatted as {@code <fully-qualified-domain-name>/<project-path>/<component-name>@<specific-version>}
+ *                  Address syntax is defined by {@link ComponentUri}.
  *                  Ref: <a href="https://docs.gitlab.com/ci/components/">...</a>
  * @param local     [Local] include a file in the same repository and branch.
  * @param project   [Project] include files from another private project on the same Git Server instance.

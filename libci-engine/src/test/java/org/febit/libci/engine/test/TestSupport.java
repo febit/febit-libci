@@ -33,6 +33,8 @@ public class TestSupport {
 
     public static final Path LIBS_DIR = PROFILES_DIR.resolve("libs");
 
+    public static final Path COMPONENTS_DIR = PROFILES_DIR.resolve("components");
+
     static {
         log.info("Profile cases dir: {}", PROFILES_DIR);
         log.info("Libs dir: {}", LIBS_DIR);

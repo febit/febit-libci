@@ -1,0 +1,13 @@
+spec:
+  inputs:
+    tool:
+      default: helm
+
+---
+include:
+  - ./sibling.yml
+
+.setup-tools:
+  image: $[[ inputs.tool ]]
+  script:
+    - echo setup-tools

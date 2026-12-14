@@ -1,0 +1,6 @@
+include:
+  - component: gitlab.example.com/my-group/cicd-components/helm-deploy@main
+  - component: gitlab.example.com/my-group/cicd-components/helm-deploy@main:ci/custom.yml
+
+stages:
+  - build

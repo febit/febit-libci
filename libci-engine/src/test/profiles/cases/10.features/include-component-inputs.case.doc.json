@@ -1,0 +1,18 @@
+{
+  "build": {
+    "stage": "build",
+    "extends": ".setup-tools",
+    "image": "kubectl",
+    "script": [
+      "echo setup-tools"
+    ]
+  },
+  ".included-component-v2": true,
+  ".setup-tools": {
+    "image": "kubectl",
+    "script": [
+      "echo setup-tools"
+    ]
+  },
+  ".included-component-sibling": true
+}

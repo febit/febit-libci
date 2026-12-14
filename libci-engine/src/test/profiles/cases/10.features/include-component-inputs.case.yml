@@ -1,0 +1,9 @@
+include:
+  - component: gitlab.example.com/my-group/cicd-components/helm-deploy@v2
+  - component: gitlab.example.com/my-group/cicd-components/setup-tools@main
+    inputs:
+      tool: kubectl
+
+build:
+  stage: build
+  extends: .setup-tools

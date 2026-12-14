@@ -1,0 +1,7 @@
+{
+  "stages": [
+    "build"
+  ],
+  ".included-component-template": true,
+  ".included-component-custom-file": true
+}

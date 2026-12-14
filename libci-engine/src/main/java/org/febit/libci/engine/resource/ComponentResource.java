@@ -27,17 +27,22 @@ import org.jspecify.annotations.Nullable;
 )
 public record ComponentResource(
         @lombok.NonNull ComponentUri uri,
-        @With @lombok.NonNull String path,
         @With @Nullable IncludeSpec include
 ) implements PathResource {
 
-    private static final String TEMPLATE_PATH = "templates/%s/template.yml";
-
-    private static final SourceId SOURCE_ID = SourceId.ofGeneric(IncludeSpec.Kind.COMPONENT);
-
     @Override
     public ResourceId id() {
-        return ResourceId.ofGeneric(SOURCE_ID, uri.toString());
+        return uri;
+    }
+
+    @Override
+    public String path() {
+        return uri.resolveFile();
+    }
+
+    @Override
+    public ComponentResource withPath(String file) {
+        return new ComponentResource(uri.withFile(file), include);
     }
 
     public static ComponentResource from(IncludeSpec include) throws ProvisionalException {
@@ -45,11 +50,6 @@ public record ComponentResource(
         if (raw == null) {
             throw new IllegalArgumentException("Invalid include: 'component' is required.");
         }
-        var uri = ComponentUri.parse(raw);
-        return ComponentResource.builder()
-                .uri(uri)
-                .path(TEMPLATE_PATH.formatted(uri.name()))
-                .include(include)
-                .build();
+        return new ComponentResource(ComponentUri.parse(raw), include);
     }
 }

@@ -33,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
+import static org.febit.libci.engine.test.TestSupport.COMPONENTS_DIR;
 import static org.febit.libci.engine.test.TestSupport.LIBS_DIR;
 import static org.febit.libci.engine.test.TestSupport.PROFILES_DIR;
 import static org.febit.libci.engine.test.TestSupport.readIfExists;
@@ -48,7 +49,8 @@ class SpecCasesTest {
     final FileSystemSource local = FileSystemSource.create(baseDir);
 
     final DocumentLoader.Builder loader = DocumentLoader.loader()
-            .resourceLoader(LibsProjectResourceLoader.of(LIBS_DIR));
+            .resourceLoader(LibsProjectResourceLoader.of(LIBS_DIR))
+            .resourceLoader(LibsComponentResourceLoader.of(COMPONENTS_DIR));
 
     SpecCasesTest() throws IOException {
     }

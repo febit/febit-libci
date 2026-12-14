@@ -334,7 +334,6 @@ class HttpRemoteResourceLoaderTest {
         var other = ComponentResource.builder()
                 .uri(ComponentUri.parse(
                         "gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0"))
-                .path("templates/helm-deploy/template.yml")
                 .build();
 
         assertInstanceOf(Resolution.Unsupported.class, loader().tryOpen(other));

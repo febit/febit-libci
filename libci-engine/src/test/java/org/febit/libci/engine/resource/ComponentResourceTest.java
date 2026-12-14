@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ComponentResourceTest {
 
     private static final String ADDRESS = "gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0";
+    private static final String TEMPLATE_FILE = "templates/helm-deploy/template.yml";
 
     @Test
     void parsesAddress() throws Exception {
@@ -35,7 +36,46 @@ class ComponentResourceTest {
         assertEquals("my-group/cicd-components", uri.project());
         assertEquals("helm-deploy", uri.name());
         assertEquals("1.0.0", uri.ref());
+        assertNull(uri.file());
+        assertEquals(TEMPLATE_FILE, uri.resolveFile());
         assertEquals(ADDRESS, uri.toString());
+    }
+
+    @Test
+    void parsesAddressWithFile() throws Exception {
+        var address = ADDRESS + ":ci/custom.yml";
+        var uri = ComponentUri.parse(address);
+
+        assertEquals("ci/custom.yml", uri.file());
+        assertEquals("ci/custom.yml", uri.resolveFile());
+        assertEquals(address, uri.toString());
+    }
+
+    @Test
+    void normalizesDefaultFile() throws Exception {
+        var uri = ComponentUri.parse(ADDRESS + ":" + TEMPLATE_FILE);
+
+        assertNull(uri.file());
+        assertEquals(ADDRESS, uri.toString());
+    }
+
+    @Test
+    void constructorNormalizesDefaultFile() {
+        var uri = new ComponentUri(
+                "gitlab.example.com", "my-group/cicd-components", "helm-deploy", "1.0.0", TEMPLATE_FILE);
+
+        assertNull(uri.file());
+        assertEquals(ADDRESS, uri.toString());
+    }
+
+    @Test
+    void withFileNormalizesDefault() throws Exception {
+        var uri = ComponentUri.parse(ADDRESS + ":ci/custom.yml");
+
+        var normalized = uri.withFile(TEMPLATE_FILE);
+
+        assertEquals(ComponentUri.parse(ADDRESS), normalized);
+        assertEquals(ADDRESS, normalized.toString());
     }
 
     @Test
@@ -70,6 +110,12 @@ class ComponentResourceTest {
             gitlab.example.com/my-group/../helm-deploy@1.0.0
             gitlab.example.com/my-group/cicd-components/helm-deploy@
             gitlab.example.com/my-group/cicd-components/helm-deploy@1.0@2.0
+            gitlab.example.com/my-group/cicd-components/helm-deploy@:ci/custom.yml
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0:
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0:ci/../custom.yml
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0:ci/./custom.yml
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0:ci/custom.yml/
+            gitlab.example.com/my-group/cicd-components/helm-deploy@1.0.0:a:b
             ''
             """)
     void rejectsMalformedAddress(String address) {
@@ -77,14 +123,20 @@ class ComponentResourceTest {
     }
 
     @Test
-    void id() throws Exception {
-        var resource = ComponentResource.builder()
-                .uri(ComponentUri.parse(ADDRESS))
-                .path("templates/helm-deploy/template.yml")
-                .build();
-        var impl = (ResourceId.GenericImpl) resource.id();
+    void idIsUri() throws Exception {
+        var uri = ComponentUri.parse(ADDRESS);
+        var resource = ComponentResource.builder().uri(uri).build();
 
-        assertEquals(ADDRESS, impl.key());
+        assertEquals(uri, resource.id());
+    }
+
+    @Test
+    void idTracksFile() throws Exception {
+        var withFile = ComponentUri.parse(ADDRESS + ":ci/custom.yml");
+        var resource = ComponentResource.from(IncludeSpec.component(withFile.toString()).build());
+
+        assertNotEquals(ComponentUri.parse(ADDRESS), resource.id());
+        assertEquals(withFile, resource.id());
     }
 
     @Test
@@ -93,8 +145,17 @@ class ComponentResourceTest {
         var resource = ComponentResource.from(include);
 
         assertEquals(ADDRESS, resource.uri().toString());
-        assertEquals("templates/helm-deploy/template.yml", resource.path());
+        assertEquals(TEMPLATE_FILE, resource.path());
         assertEquals(include, resource.include());
+    }
+
+    @Test
+    void fromWithFile() throws Exception {
+        var resource = ComponentResource.from(
+                IncludeSpec.component(ADDRESS + ":ci/custom.yml").build());
+
+        assertEquals("ci/custom.yml", resource.path());
+        assertEquals(ComponentUri.parse(ADDRESS + ":ci/custom.yml"), resource.id());
     }
 
     @Test
@@ -106,8 +167,22 @@ class ComponentResourceTest {
 
     @Test
     void withPath() throws Exception {
-        var resource = ComponentResource.from(IncludeSpec.builder().component(ADDRESS).build());
+        var resource = ComponentResource.from(IncludeSpec.component(ADDRESS).build());
 
-        assertEquals("other.yml", resource.withPath("other.yml").path());
+        var updated = resource.withPath("other.yml");
+
+        assertEquals("other.yml", updated.path());
+        assertNotEquals(resource.id(), updated.id());
+        assertEquals(ComponentUri.parse(ADDRESS + ":other.yml"), updated.id());
+    }
+
+    @Test
+    void withDefaultPathRestoresId() throws Exception {
+        var resource = ComponentResource.from(
+                IncludeSpec.component(ADDRESS + ":ci/custom.yml").build());
+
+        var restored = resource.withPath(TEMPLATE_FILE);
+
+        assertEquals(ComponentUri.parse(ADDRESS), restored.id());
     }
 }
