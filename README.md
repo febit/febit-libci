@@ -293,6 +293,8 @@ libci([
     features              : [
         // whether to archive job artifacts at the end of each job execution when artifacts are defined in the CI YAML
         archiveArtifacts: true,
+        // whether to resolve `template:` includes from bundled official GitLab CI templates
+        gitlabTemplates: true,
     ],
 
     jobs                  : [

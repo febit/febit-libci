@@ -89,6 +89,7 @@ class LibciPlanner {
                 includes: conf.profiles.includes,
                 excludes: conf.profiles.excludes,
             ],
+            gitlabTemplates: conf.features.gitlabTemplates,
         )
 
         return plan

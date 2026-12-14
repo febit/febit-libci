@@ -114,6 +114,7 @@ class LibciSetup {
 
             def features = conf.features = conf.features ?: new LibciConfig.Features()
             features.archiveArtifacts = nvl(features.archiveArtifacts, true)
+            features.gitlabTemplates = nvl(features.gitlabTemplates, true)
 
             def jobs = conf.jobs = conf.jobs ?: new LibciConfig.Jobs()
             jobs.parallel = nvl(jobs.parallel, true)

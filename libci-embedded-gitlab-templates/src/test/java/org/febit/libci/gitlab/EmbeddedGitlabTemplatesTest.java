@@ -16,9 +16,12 @@
 package org.febit.libci.gitlab;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import org.febit.libci.engine.DocumentLoader;
 import org.febit.libci.engine.resource.TemplateResource;
 import org.febit.libci.engine.resource.loader.TemplateResourceLoader;
+import org.febit.libci.engine.resource.source.FileSystemSource;
 import org.febit.libci.engine.util.Resolution;
 
 import java.io.BufferedReader;
@@ -56,6 +59,23 @@ class EmbeddedGitlabTemplatesTest {
         try (Reader reader = assertInstanceOf(Reader.class, ready.value())) {
             assertTrue(new BufferedReader(reader).lines().anyMatch(line -> !line.isBlank()));
         }
+    }
+
+    @Test
+    void resolvesTemplateInclude(@TempDir Path repo) throws Exception {
+        Files.writeString(repo.resolve(".libci.yml"), """
+                include:
+                  - template: Bash.gitlab-ci.yml
+                stages:
+                  - build
+                """);
+        var source = FileSystemSource.create(repo);
+        var doc = DocumentLoader.loader()
+                .entry(source.resource(".libci.yml"))
+                .resourceLoader(TemplateResourceLoader.of(resolver))
+                .load();
+
+        assertFalse(doc.inlined().isEmpty());
     }
 
     @Test

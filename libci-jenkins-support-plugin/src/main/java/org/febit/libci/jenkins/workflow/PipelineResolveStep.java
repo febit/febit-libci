@@ -50,6 +50,8 @@ public class PipelineResolveStep extends Step {
     private final VarsHeap<?> inputVars;
     @Nullable
     private final ProfileOptions profiles;
+    @Nullable
+    private final Boolean gitlabTemplates;
 
     @Override
     public StepExecution start(StepContext context) {
@@ -59,6 +61,7 @@ public class PipelineResolveStep extends Step {
                 .entry(entry)
                 .inputVars(nvl(inputVars, VarsHeapImpl::create))
                 .profiles(nvl(profiles, ProfileOptions::ofDefault))
+                .gitlabTemplates(nvl(gitlabTemplates, true))
                 .build();
     }
 

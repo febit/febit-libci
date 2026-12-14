@@ -34,8 +34,10 @@ import org.febit.libci.engine.PipelinePlanner;
 import org.febit.libci.engine.extern.jgit.JgitRepositoryResourceLoader;
 import org.febit.libci.engine.model.plan.PipelinePlan;
 import org.febit.libci.engine.predefined.LibciPredefined;
+import org.febit.libci.engine.resource.loader.TemplateResourceLoader;
 import org.febit.libci.engine.resource.source.PathSource;
 import org.febit.libci.engine.var.VarsHeap;
+import org.febit.libci.gitlab.EmbeddedGitlabTemplates;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -55,6 +57,7 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
     private final transient VarsHeap<?> inputVars;
     private final transient PipelineResolveStep.LibraryOptions library;
     private final transient PipelineResolveStep.ProfileOptions profiles;
+    private final transient boolean gitlabTemplates;
 
     private final transient boolean isDebugEnabled;
 
@@ -64,13 +67,15 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
             @lombok.NonNull String entry,
             @lombok.NonNull VarsHeap<?> inputVars,
             @lombok.NonNull PipelineResolveStep.LibraryOptions library,
-            @lombok.NonNull PipelineResolveStep.ProfileOptions profiles
+            @lombok.NonNull PipelineResolveStep.ProfileOptions profiles,
+            @lombok.NonNull Boolean gitlabTemplates
     ) {
         super(context);
         this.inputVars = inputVars;
         this.library = library;
         this.entry = entry;
         this.profiles = profiles;
+        this.gitlabTemplates = gitlabTemplates;
 
         this.isDebugEnabled = Boolean.parseBoolean(inputVars.get(LibciPredefined.LIBCI_DEBUG));
     }
@@ -88,6 +93,8 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
             visible.forEach(e ->
                     logger.printf("  - %s=%s%n", e.name(), jsonify(e.expanded(), true))
             );
+            DebugLogSupport.debugHeader(logger, "Template loader:");
+            DebugLogSupport.printField(logger, "source", gitlabTemplates ? "bundled GitLab" : "disabled");
         }
 
         logger.printf("[PLAN] Loading profile: %s%n", entry);
@@ -130,6 +137,12 @@ public class PipelineResolveExecution extends SynchronousStepExecution<PipelineP
         var builder = DocumentLoader.loader()
                 .entry(local.resource(entry))
                 .vars(vars.expandableView());
+
+        if (gitlabTemplates) {
+            builder.resourceLoader(TemplateResourceLoader.of(new EmbeddedGitlabTemplates()));
+        } else {
+            builder.resourceLoader(DisabledTemplateLoader.INSTANCE);
+        }
 
         try (var jgitLoader = createJgitLoader()) {
             builder.resourceLoader(jgitLoader);

@@ -28,6 +28,8 @@ var doc = DocumentLoader.loader()
         .load();
 ```
 
+Jenkins registers this loader by default; set `features.gitlabTemplates: false` to disable it. Disabled template
+includes fail with a configuration hint.
 `template:` include names are unchanged, for example `Bash.gitlab-ci.yml` or `Jobs/Build.gitlab-ci.yml`.
 
 ## Build

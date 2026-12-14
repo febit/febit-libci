@@ -87,6 +87,7 @@ class LibciConfig {
 
     static class Features {
         Boolean archiveArtifacts
+        Boolean gitlabTemplates
     }
 
     static class ProfileOptions {

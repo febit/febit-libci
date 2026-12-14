@@ -35,6 +35,11 @@ dependencies {
     exclude group: 'org.eclipse.jgit', module: 'org.eclipse.jgit'
   }
 
+  implementation(project(':libci-embedded-gitlab-templates')) {
+    // Engine is already declared above with Jenkins-safe exclusions.
+    transitive = false
+  }
+
   implementation 'io.jenkins.plugins.mina-sshd-api:mina-sshd-api-common'
   implementation 'io.jenkins.plugins.mina-sshd-api:mina-sshd-api-core'
   implementation 'io.jenkins.plugins:commons-collections4-api'
