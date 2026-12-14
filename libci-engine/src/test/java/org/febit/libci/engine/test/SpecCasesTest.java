@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.DocumentLoader;
 import org.febit.libci.engine.PipelineAssembler;
+import org.febit.libci.engine.resource.loader.TemplateResourceLoader;
 import org.febit.libci.engine.resource.source.FileSystemSource;
 import org.febit.libci.engine.util.SpecMapper;
 
@@ -36,6 +37,7 @@ import java.nio.file.StandardOpenOption;
 import static org.febit.libci.engine.test.TestSupport.COMPONENTS_DIR;
 import static org.febit.libci.engine.test.TestSupport.LIBS_DIR;
 import static org.febit.libci.engine.test.TestSupport.PROFILES_DIR;
+import static org.febit.libci.engine.test.TestSupport.TEMPLATES_DIR;
 import static org.febit.libci.engine.test.TestSupport.readIfExists;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,7 +52,8 @@ class SpecCasesTest {
 
     final DocumentLoader.Builder loader = DocumentLoader.loader()
             .resourceLoader(LibsProjectResourceLoader.of(LIBS_DIR))
-            .resourceLoader(LibsComponentResourceLoader.of(COMPONENTS_DIR));
+            .resourceLoader(LibsComponentResourceLoader.of(COMPONENTS_DIR))
+            .resourceLoader(TemplateResourceLoader.of(LibsTemplateResolver.of(TEMPLATES_DIR)));
 
     SpecCasesTest() throws IOException {
     }

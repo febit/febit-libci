@@ -1,0 +1,7 @@
+{
+  "stages": [
+    "build"
+  ],
+  ".included-template-basic": true,
+  ".included-template-nested-child": true
+}

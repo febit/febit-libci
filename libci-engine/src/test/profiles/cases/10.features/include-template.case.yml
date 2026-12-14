@@ -1,0 +1,6 @@
+include:
+  - template: basic
+  - template: nested/child
+
+stages:
+  - build
