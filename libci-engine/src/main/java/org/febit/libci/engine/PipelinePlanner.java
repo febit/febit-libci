@@ -15,15 +15,14 @@
  */
 package org.febit.libci.engine;
 
-import org.febit.libci.engine.model.CiJobStatus;
-import org.febit.libci.engine.model.ExpandPhase;
-import org.febit.libci.engine.model.JobSpec;
-import org.febit.libci.engine.model.PipelineRun;
+import org.febit.libci.engine.model.eval.PipelineRun;
 import org.febit.libci.engine.model.plan.JobDependency;
 import org.febit.libci.engine.model.plan.JobPlan;
 import org.febit.libci.engine.model.plan.JobRelation;
 import org.febit.libci.engine.model.plan.PipelinePlan;
 import org.febit.libci.engine.model.plan.StagePlan;
+import org.febit.libci.engine.model.spec.JobSpec;
+import org.febit.libci.engine.model.var.ExpandPhase;
 import org.febit.libci.engine.predefined.JobPredefined;
 import org.febit.libci.engine.util.SlugUtils;
 import org.febit.libci.engine.var.VarExpander;
@@ -50,6 +49,7 @@ import static org.febit.libci.engine.predefined.Predefined.CI_JOB_STATUS;
 @RequiredArgsConstructor(staticName = "create")
 public class PipelinePlanner {
     private static final int SLUG_MAX_SIZE = 48;
+    private static final String JOB_STATUS_PENDING = "pending";
 
     private final PipelineRun run;
     private final VarsHeap<?> baseVars;
@@ -116,13 +116,11 @@ public class PipelinePlanner {
             var slug = slug(iid, spec.name());
 
             var vars = inheritedVars.snapshot();
-
             LIBCI_JOB_IID.set(vars, iid);
             LIBCI_JOB_SLUG.set(vars, slug);
             LIBCI_JOB_MATRIX_IID.set(vars, matrixIid);
             LIBCI_JOB_MATRIX_TOTAL.set(vars, matrixList.size());
-
-            CI_JOB_STATUS.set(vars, CiJobStatus.PENDING.value());
+            CI_JOB_STATUS.set(vars, JOB_STATUS_PENDING);
             vars.withOrigin(VarOrigin.PERSISTED_JOB)
                     .directMulti(matrix);
             vars.seal();

@@ -15,11 +15,10 @@
  */
 package org.febit.libci.jenkins.runtime;
 
-import org.febit.libci.engine.model.CiJobStatus;
-import org.febit.libci.engine.model.ExpandPhase;
-import org.febit.libci.engine.model.JobSpec;
 import org.febit.libci.engine.model.plan.JobDependency;
 import org.febit.libci.engine.model.plan.JobRelation;
+import org.febit.libci.engine.model.spec.JobSpec;
+import org.febit.libci.engine.model.var.ExpandPhase;
 import org.febit.libci.engine.predefined.JobPredefined;
 import org.febit.libci.engine.util.Computed;
 import org.febit.libci.engine.var.VarExpander;

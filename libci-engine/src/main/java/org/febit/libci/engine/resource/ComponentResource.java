@@ -16,7 +16,7 @@
 package org.febit.libci.engine.resource;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 
 import lombok.With;
 import org.jspecify.annotations.Nullable;

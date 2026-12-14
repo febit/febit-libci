@@ -18,7 +18,7 @@ package org.febit.libci.engine;
 import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 import org.febit.libci.engine.resource.RemoteResource;
 
 import java.util.LinkedHashMap;

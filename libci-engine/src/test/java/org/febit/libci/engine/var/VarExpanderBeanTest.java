@@ -17,8 +17,8 @@ package org.febit.libci.engine.var;
 
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.model.ExpandPhase;
-import org.febit.libci.engine.model.Expandable;
+import org.febit.libci.engine.model.var.ExpandPhase;
+import org.febit.libci.engine.model.var.Expandable;
 
 import java.util.List;
 import java.util.Map;

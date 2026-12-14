@@ -21,16 +21,16 @@ import tools.jackson.databind.JavaType;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.load.DocumentUtils;
-import org.febit.libci.engine.model.DefaultSpec;
-import org.febit.libci.engine.model.InheritPolicy;
-import org.febit.libci.engine.model.JobSpec;
-import org.febit.libci.engine.model.Keywords;
-import org.febit.libci.engine.model.PipelineSpec;
-import org.febit.libci.engine.model.Stages;
-import org.febit.libci.engine.model.VariablesSpec;
-import org.febit.libci.engine.model.WorkflowSpec;
-import org.febit.libci.engine.model.variable.GenericVariable;
-import org.febit.libci.engine.model.variable.Variable;
+import org.febit.libci.engine.model.Variable;
+import org.febit.libci.engine.model.spec.DefaultSpec;
+import org.febit.libci.engine.model.spec.InheritPolicy;
+import org.febit.libci.engine.model.spec.JobSpec;
+import org.febit.libci.engine.model.spec.Keywords;
+import org.febit.libci.engine.model.spec.PipelineSpec;
+import org.febit.libci.engine.model.spec.Stages;
+import org.febit.libci.engine.model.spec.VariablesSpec;
+import org.febit.libci.engine.model.spec.WorkflowSpec;
+import org.febit.libci.engine.model.var.GenericVariable;
 import org.febit.libci.engine.util.Computed;
 import org.febit.libci.engine.util.SpecMapper;
 

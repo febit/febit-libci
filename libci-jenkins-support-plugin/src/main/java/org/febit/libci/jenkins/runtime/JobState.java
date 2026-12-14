@@ -15,10 +15,9 @@
  */
 package org.febit.libci.jenkins.runtime;
 
-import org.febit.libci.engine.model.CiJobStatus;
-import org.febit.libci.engine.model.JobSpec;
-import org.febit.libci.engine.model.JobSpec.RetryWhen;
 import org.febit.libci.engine.model.plan.JobPlan;
+import org.febit.libci.engine.model.spec.JobSpec;
+import org.febit.libci.engine.model.spec.JobSpec.RetryWhen;
 import org.febit.libci.engine.var.VarsHeap;
 
 import lombok.AccessLevel;

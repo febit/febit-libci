@@ -19,7 +19,7 @@ import org.febit.lang.util.Logs;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.load.DocumentUtils;
-import org.febit.libci.engine.model.Keywords;
+import org.febit.libci.engine.model.spec.Keywords;
 import org.febit.libci.engine.util.SetUtils;
 import org.febit.libci.engine.util.SpecMapper;
 

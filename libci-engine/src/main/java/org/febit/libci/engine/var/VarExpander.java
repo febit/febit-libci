@@ -23,8 +23,8 @@ import tools.jackson.databind.JavaType;
 import tools.jackson.databind.introspect.AnnotatedMethod;
 import tools.jackson.databind.introspect.BeanPropertyDefinition;
 
-import org.febit.libci.engine.model.ExpandPhase;
-import org.febit.libci.engine.model.Expandable;
+import org.febit.libci.engine.model.var.ExpandPhase;
+import org.febit.libci.engine.model.var.Expandable;
 import org.febit.libci.engine.util.SpecMapper;
 
 import lombok.RequiredArgsConstructor;

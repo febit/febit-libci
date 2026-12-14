@@ -15,7 +15,7 @@
  */
 package org.febit.libci.jenkins.runtime;
 
-import org.febit.libci.engine.model.PipelineRun;
+import org.febit.libci.engine.model.eval.PipelineRun;
 import org.febit.libci.engine.model.plan.JobPlan;
 import org.febit.libci.engine.model.plan.PipelinePlan;
 import org.febit.libci.engine.model.plan.StagePlan;

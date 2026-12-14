@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.load.yaml.YamlUtils;
-import org.febit.libci.engine.model.JobSpec;
+import org.febit.libci.engine.model.spec.JobSpec;
 import org.febit.libci.engine.util.SpecMapper;
 import org.febit.libci.engine.var.VarsHeapImpl;
 

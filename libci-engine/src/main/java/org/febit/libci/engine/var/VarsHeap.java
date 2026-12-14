@@ -16,8 +16,8 @@
 package org.febit.libci.engine.var;
 
 import org.febit.libci.engine.dotenv.DotenvEntry;
-import org.febit.libci.engine.model.VariablesSpec;
-import org.febit.libci.engine.model.variable.Variable;
+import org.febit.libci.engine.model.Variable;
+import org.febit.libci.engine.model.spec.VariablesSpec;
 import org.febit.libci.engine.util.SpecMapper;
 
 import org.jspecify.annotations.Nullable;

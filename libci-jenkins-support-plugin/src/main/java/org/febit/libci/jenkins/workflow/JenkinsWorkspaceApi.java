@@ -18,8 +18,8 @@ package org.febit.libci.jenkins.workflow;
 import hudson.FilePath;
 import org.febit.lang.Unchecked;
 
-import org.febit.libci.engine.model.RuleChangesSpec;
-import org.febit.libci.engine.model.RuleExistsSpec;
+import org.febit.libci.engine.model.spec.RuleChangesSpec;
+import org.febit.libci.engine.model.spec.RuleExistsSpec;
 import org.febit.libci.engine.spi.WorkspaceApi;
 import org.febit.libci.engine.util.PathSpecUtils;
 

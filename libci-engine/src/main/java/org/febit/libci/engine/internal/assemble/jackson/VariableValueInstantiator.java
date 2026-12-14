@@ -19,7 +19,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.deser.ValueInstantiator;
 
-import org.febit.libci.engine.model.variable.Variable;
+import org.febit.libci.engine.model.Variable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

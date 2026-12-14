@@ -1,6 +1,6 @@
 package febit.libci
 
-import org.febit.libci.engine.model.ArtifactsSpec
+import org.febit.libci.engine.model.spec.ArtifactsSpec
 import org.febit.libci.engine.model.plan.PipelinePlan
 import org.febit.libci.jenkins.workflow.DotenvImportResult
 import org.febit.libci.jenkins.workflow.TransferArtifactsResult

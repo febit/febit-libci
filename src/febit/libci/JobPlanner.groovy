@@ -2,8 +2,8 @@ package febit.libci
 
 import org.apache.commons.lang3.Strings
 import org.febit.libci.engine.extern.CommandFormat
-import org.febit.libci.engine.model.ArtifactsSpec
-import org.febit.libci.engine.model.JobSpec
+import org.febit.libci.engine.model.spec.ArtifactsSpec
+import org.febit.libci.engine.model.spec.JobSpec
 import org.febit.libci.engine.predefined.JobPredefined
 import org.febit.libci.engine.predefined.Predefined
 import org.febit.libci.engine.util.PathSpecUtils

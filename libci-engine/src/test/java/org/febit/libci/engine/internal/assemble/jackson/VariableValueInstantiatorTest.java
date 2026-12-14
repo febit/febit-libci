@@ -17,7 +17,7 @@ package org.febit.libci.engine.internal.assemble.jackson;
 
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.model.variable.JobVariable;
+import org.febit.libci.engine.model.var.JobVariable;
 import org.febit.libci.engine.util.SpecMapper;
 
 import java.math.BigDecimal;

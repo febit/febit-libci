@@ -21,8 +21,8 @@ import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.assemble.JobInheritanceResolver;
 import org.febit.libci.engine.internal.assemble.ReferenceResolver;
 import org.febit.libci.engine.internal.load.DocumentUtils;
-import org.febit.libci.engine.model.IncludeSpec;
-import org.febit.libci.engine.model.Keywords;
+import org.febit.libci.engine.model.spec.IncludeSpec;
+import org.febit.libci.engine.model.spec.Keywords;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.util.SpecMapper;
 

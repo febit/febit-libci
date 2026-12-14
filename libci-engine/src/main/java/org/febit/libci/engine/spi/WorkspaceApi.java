@@ -15,8 +15,8 @@
  */
 package org.febit.libci.engine.spi;
 
-import org.febit.libci.engine.model.RuleChangesSpec;
-import org.febit.libci.engine.model.RuleExistsSpec;
+import org.febit.libci.engine.model.spec.RuleChangesSpec;
+import org.febit.libci.engine.model.spec.RuleExistsSpec;
 
 public interface WorkspaceApi {
 

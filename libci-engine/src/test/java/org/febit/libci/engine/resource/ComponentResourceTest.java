@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.tabletest.junit.TableTest;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.predefined;
 
-import org.febit.libci.engine.model.JobSpec;
+import org.febit.libci.engine.model.spec.JobSpec;
 import org.febit.libci.engine.var.VarsHeap;
 
 import lombok.experimental.UtilityClass;

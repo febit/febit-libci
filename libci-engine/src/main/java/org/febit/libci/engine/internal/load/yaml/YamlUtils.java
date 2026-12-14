@@ -25,7 +25,7 @@ import org.snakeyaml.engine.v2.scanner.StreamReader;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.var.InputSuppliers;
-import org.febit.libci.engine.model.header.HeaderSpec;
+import org.febit.libci.engine.model.spec.HeaderSpec;
 import org.febit.libci.engine.resource.Resource;
 import org.febit.libci.engine.util.SpecMapper;
 import org.febit.libci.engine.var.VarSupplier;

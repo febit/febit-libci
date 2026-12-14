@@ -19,7 +19,7 @@ import org.febit.libci.engine.internal.rule.ContextImpl;
 import org.febit.libci.engine.internal.rule.MutableRuleEvaluationException;
 import org.febit.libci.engine.internal.rule.PredicateCompiler;
 import org.febit.libci.engine.internal.rule.ir.Predicate;
-import org.febit.libci.engine.model.Rule;
+import org.febit.libci.engine.model.RuleSpec;
 import org.febit.libci.engine.spi.WorkspaceApi;
 import org.febit.libci.engine.var.VarSupplier;
 
@@ -35,7 +35,7 @@ public class RuleEvaluator {
 
     private final WorkspaceApi workspaceApi;
 
-    public boolean matches(Rule rule, VarSupplier vars) {
+    public boolean matches(RuleSpec rule, VarSupplier vars) {
         var if0 = rule.if0();
         if (if0 != null && !eval(if0, vars)) {
             return false;

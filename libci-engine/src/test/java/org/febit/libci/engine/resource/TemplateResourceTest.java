@@ -17,7 +17,7 @@ package org.febit.libci.engine.resource;
 
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -22,8 +22,8 @@ import org.snakeyaml.engine.v2.nodes.SequenceNode;
 import org.snakeyaml.engine.v2.nodes.Tag;
 
 import org.febit.libci.engine.exception.InputResolveException;
-import org.febit.libci.engine.model.DocPosition;
-import org.febit.libci.engine.model.ReferenceSpec;
+import org.febit.libci.engine.model.spec.DocPosition;
+import org.febit.libci.engine.model.spec.ReferenceSpec;
 
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;

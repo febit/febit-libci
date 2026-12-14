@@ -21,10 +21,10 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.PipelineEvaluator;
 import org.febit.libci.engine.PipelinePlanner;
-import org.febit.libci.engine.model.JobSpec;
-import org.febit.libci.engine.model.PipelineSpec;
-import org.febit.libci.engine.model.VariablesSpec;
-import org.febit.libci.engine.model.WorkflowSpec;
+import org.febit.libci.engine.model.spec.JobSpec;
+import org.febit.libci.engine.model.spec.PipelineSpec;
+import org.febit.libci.engine.model.spec.VariablesSpec;
+import org.febit.libci.engine.model.spec.WorkflowSpec;
 import org.febit.libci.engine.var.VarsHeapImpl;
 
 import java.util.List;

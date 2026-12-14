@@ -17,7 +17,7 @@ package org.febit.libci.engine.var;
 
 import org.junit.jupiter.api.Test;
 
-import org.febit.libci.engine.model.ExpandPhase;
+import org.febit.libci.engine.model.var.ExpandPhase;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

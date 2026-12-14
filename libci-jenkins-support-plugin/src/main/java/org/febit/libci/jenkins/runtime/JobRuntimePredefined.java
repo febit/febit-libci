@@ -15,7 +15,6 @@
  */
 package org.febit.libci.jenkins.runtime;
 
-import org.febit.libci.engine.model.CiJobStatus;
 import org.febit.libci.engine.var.VarsHeap;
 
 import lombok.experimental.UtilityClass;

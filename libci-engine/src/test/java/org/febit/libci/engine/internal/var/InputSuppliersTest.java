@@ -18,7 +18,7 @@ package org.febit.libci.engine.internal.var;
 import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.InputResolveException;
-import org.febit.libci.engine.model.header.HeaderSpec;
+import org.febit.libci.engine.model.spec.HeaderSpec;
 
 import java.util.List;
 import java.util.Map;

@@ -18,7 +18,7 @@ package org.febit.libci.engine.internal.var;
 import org.apache.commons.lang3.BooleanUtils;
 
 import org.febit.libci.engine.exception.InputResolveException;
-import org.febit.libci.engine.model.header.HeaderSpec;
+import org.febit.libci.engine.model.spec.HeaderSpec;
 
 import lombok.experimental.UtilityClass;
 import org.jspecify.annotations.Nullable;

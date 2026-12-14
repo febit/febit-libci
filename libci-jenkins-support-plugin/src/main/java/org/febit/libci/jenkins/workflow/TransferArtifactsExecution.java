@@ -22,7 +22,7 @@ import jenkins.agents.ControllerToAgentFileCallable;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousStepExecution;
 
-import org.febit.libci.engine.model.ArtifactsSpec;
+import org.febit.libci.engine.model.spec.ArtifactsSpec;
 
 import java.io.File;
 import java.io.IOException;

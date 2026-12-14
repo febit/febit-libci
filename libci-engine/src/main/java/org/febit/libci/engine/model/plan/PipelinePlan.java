@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.model.plan;
 
-import org.febit.libci.engine.model.PipelineRun;
+import org.febit.libci.engine.model.eval.PipelineRun;
 
 import java.io.Serializable;
 import java.util.List;

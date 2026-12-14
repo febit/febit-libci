@@ -16,7 +16,7 @@
 package org.febit.libci.engine.internal.load;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.InheritPolicy;
+import org.febit.libci.engine.model.spec.InheritPolicy;
 import org.febit.libci.engine.util.SetUtils;
 
 import lombok.experimental.UtilityClass;

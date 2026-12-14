@@ -17,7 +17,7 @@ package org.febit.libci.engine.internal.assemble;
 
 import org.febit.libci.engine.exception.MissingReferenceException;
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.ReferenceSpec;
+import org.febit.libci.engine.model.spec.ReferenceSpec;
 import org.febit.libci.engine.util.SetUtils;
 
 import lombok.AccessLevel;

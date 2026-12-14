@@ -18,7 +18,7 @@ package org.febit.libci.jenkins.workflow;
 import org.apache.tools.ant.DirectoryScanner;
 
 import org.febit.libci.engine.extern.RelPathUtils;
-import org.febit.libci.engine.model.ArtifactsSpec;
+import org.febit.libci.engine.model.spec.ArtifactsSpec;
 
 import lombok.experimental.UtilityClass;
 

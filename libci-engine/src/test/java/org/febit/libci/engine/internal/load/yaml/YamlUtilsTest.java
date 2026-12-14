@@ -18,8 +18,8 @@ package org.febit.libci.engine.internal.load.yaml;
 import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.DocPosition;
-import org.febit.libci.engine.model.ReferenceSpec;
+import org.febit.libci.engine.model.spec.DocPosition;
+import org.febit.libci.engine.model.spec.ReferenceSpec;
 
 import java.util.LinkedHashMap;
 import java.util.List;

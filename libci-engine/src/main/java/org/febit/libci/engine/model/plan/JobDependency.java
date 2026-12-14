@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.model.plan;
 
-import org.febit.libci.engine.model.JobSpec;
+import org.febit.libci.engine.model.spec.JobSpec;
 
 import org.jspecify.annotations.Nullable;
 

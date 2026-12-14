@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.DocumentLoader;
 import org.febit.libci.engine.exception.MalformedDeclarationException;
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 import org.febit.libci.engine.resource.ComponentResource;
 import org.febit.libci.engine.resource.ProjectResource;
 import org.febit.libci.engine.test.jgit.JgitTestSshServer;

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
 import org.febit.libci.engine.internal.load.yaml.YamlUtils;
-import org.febit.libci.engine.model.WorkflowSpec;
+import org.febit.libci.engine.model.spec.WorkflowSpec;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -18,7 +18,7 @@ package org.febit.libci.engine.internal.load;
 import org.junit.jupiter.api.Test;
 
 import org.febit.libci.engine.exception.ProvisionalException;
-import org.febit.libci.engine.model.InheritPolicy;
+import org.febit.libci.engine.model.spec.InheritPolicy;
 
 import java.util.ArrayList;
 import java.util.HashMap;

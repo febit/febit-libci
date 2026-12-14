@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.resource;
 
-import org.febit.libci.engine.model.IncludeSpec;
+import org.febit.libci.engine.model.spec.IncludeSpec;
 import org.febit.libci.engine.resource.source.PathSource;
 
 import lombok.With;
