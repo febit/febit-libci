@@ -15,13 +15,14 @@
  */
 package org.febit.libci.engine.internal.rule;
 
+import org.febit.libci.engine.exception.LibciException;
 import org.febit.libci.engine.internal.rule.ir.Expr;
 import org.febit.libci.engine.rule.RuleEvaluationException;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MutableRuleEvaluationException extends RuntimeException {
+public class MutableRuleEvaluationException extends LibciException {
 
     private final List<Expr> stack = new ArrayList<>();
 

@@ -1,4 +1,5 @@
 [versions]
+archunit = '1.5.1'
 febit-devkit = '1.7.0'
 febit-commons = '4.2.0-M2'
 mina-sshd = "2.20.1"
@@ -22,6 +23,7 @@ jgit = "7.8.1.202611041320-r"
 jenkins-tools-bom = "7499.v83b_a_de8d2a_25"
 
 [libraries]
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 febit-commons-deps = { module = "org.febit:febit-commons-dependencies", version.ref = "febit-commons" }
 jenkins-bom = { module = "org.jenkins-ci.main:jenkins-bom", version.ref = "jenkins-bom" }
 jenkins-tools-bom = { module = "io.jenkins.tools.bom:bom-weekly", version.ref = "jenkins-tools-bom" }

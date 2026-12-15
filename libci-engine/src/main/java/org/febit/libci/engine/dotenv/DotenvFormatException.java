@@ -15,11 +15,13 @@
  */
 package org.febit.libci.engine.dotenv;
 
+import org.febit.libci.engine.exception.LibciException;
+
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
 @Accessors(fluent = true)
-public class DotenvFormatException extends RuntimeException {
+public class DotenvFormatException extends LibciException {
 
     @Getter
     private final int line;

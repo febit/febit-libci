@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * Thrown when a YAML input cannot be resolved in contexts that cannot propagate
  * checked exceptions, such as YAML construction callbacks.
  */
-public final class InputResolveException extends RuntimeException {
+public final class InputResolveException extends LibciException {
 
     public InputResolveException(String message) {
         super(message);

@@ -29,6 +29,7 @@ dependencies {
   api libs.jgit.core
   compileOnly libs.jgit.sshd
 
+  testImplementation libs.archunit.junit5
   testImplementation libs.jgit.sshd
   testImplementation libs.jgit.jsch
   testImplementation libs.jgit.junit

@@ -15,7 +15,7 @@
  */
 package org.febit.libci.engine.extern.jgit.sshd;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @lombok.Builder(
         builderClassName = "Builder"
