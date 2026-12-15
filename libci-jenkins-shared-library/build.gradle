@@ -23,6 +23,13 @@ sourceSets {
   }
 }
 
+publish {
+  onlyIf { false }
+}
+
+publishMavenArtifactPublicationToMavenRepository {
+  onlyIf { false }
+}
 
 dependencies {
   compileOnly project(':libci-engine')
